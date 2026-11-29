@@ -2,7 +2,8 @@
 
 [English](README.md) | [Русский](README.ru.md)
 
-[![Release: v3.4.0](https://img.shields.io/badge/Release-v3.4.0-2563eb.svg)](https://github.com/Vektor010/axis/releases)
+[![Release: v3.4.1](https://img.shields.io/badge/Release-v3.4.1-2563eb.svg)](https://github.com/Vektor010/axis/releases/latest)
+[![Telegram: NexCore PC](https://img.shields.io/badge/Telegram-t.me%2Fnexcorepc-26A5E4?logo=telegram&logoColor=white)](https://t.me/nexcorepc)
 [![Tests: 8,410 PASS](https://img.shields.io/badge/Tests-8410%20PASS-22c55e.svg)](tests/)
 [![Tweaks: 921](https://img.shields.io/badge/Tweaks-921-3b82f6.svg)](data/tweaks.json)
 [![Binary: Clean 1.51 MB](https://img.shields.io/badge/Binary-1.51%20MB-38bdf8.svg)](dist/Axis.exe)
@@ -116,6 +117,24 @@
 
 ## 📄 Лицензия и первоисточники
 
-- Автор архитектуры: **Vektor010**
+- Автор архитектуры: **[Vektor010](https://github.com/Vektor010)**
 - База знаний и первоисточники: **[Noverse (nohuto/win-config)](https://noverse.dev/docs/win-config/)**
 - Лицензия: **[MIT](LICENSE)**
+
+---
+
+<div align="center">
+
+### 📣 Telegram-канал — **NexCore PC**
+
+[![Telegram](https://img.shields.io/badge/Telegram-NexCore_PC_%7C_@nexcorepc-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/nexcorepc)
+
+Снижение DPC-латентности Windows, твики ядра, гайды по железу и свежие релизы: **[https://t.me/nexcorepc](https://t.me/nexcorepc)**
+
+</div>
+
+---
+
+## 🏷️ Теги для поиска
+
+`axis` `оптимизация-windows-11` `твикер-windows` `снижение-задержки` `dpc-latency` `киберспорт` `оптимизация-игр` `откат-системы` `отключение-телеметрии` `wpf-tweaker` `nexcorepc` `vektor010`

@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$TargetExe = "dist\Tweaker.exe",
     [string]$Description = "Замер"
 )

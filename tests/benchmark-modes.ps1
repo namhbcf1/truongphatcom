@@ -1,4 +1,4 @@
-# tests\benchmark-modes.ps1
+﻿# tests\benchmark-modes.ps1
 $baselineExe = "C:\Users\User\Documents\win-tweaker\Tests\baseline\bin\BaselineWindow.exe"
 $tweakerExe = "C:\Users\User\Documents\win-tweaker\dist\Tweaker.exe"
 $tempDir = [System.IO.Path]::GetTempPath()

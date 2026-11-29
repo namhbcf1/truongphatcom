@@ -1,4 +1,4 @@
-Set-Location C:\Users\User\Documents\win-tweaker
+﻿Set-Location C:\Users\User\Documents\win-tweaker
 
 $files = Get-ChildItem -Path "data\source\win-config\*\desc.md"
 

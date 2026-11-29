@@ -1,4 +1,4 @@
-$c = Get-Content 'C:\Users\User\Documents\win-tweaker\Tests\Program.cs'
+﻿$c = Get-Content 'C:\Users\User\Documents\win-tweaker\Tests\Program.cs'
 for ($i=0; $i -lt $c.Count; $i++) {
     if ($c[$i] -match 'blockContent\.IndexOf') {
         Write-Host "Line $i : $($c[$i])"

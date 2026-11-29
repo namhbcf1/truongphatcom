@@ -1,4 +1,4 @@
-$block19 = @(
+﻿$block19 = @(
     @{ id="network-directaccess-passive-mode"; hive="HKLM"; path="SOFTWARE\Policies\Microsoft\Windows\NetworkConnectivityStatusIndicator"; name="PassiveMode" },
     @{ id="network-wifi-autoconnect-hotspots"; hive="HKLM"; path="Software\Microsoft\wcmsvc\wifinetworkmanager\config"; name="AutoConnectAllowedOEM" },
     @{ id="peripheral-downlevel-browse-printers"; hive="HKCU"; path="Software\Policies\Microsoft\Windows NT\Printers"; name="Downlevel Browse" },

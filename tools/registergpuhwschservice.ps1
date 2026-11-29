@@ -1,4 +1,4 @@
-$p1 = "C:\Users\User\Documents\win-tweaker\Tweaker.csproj"
+﻿$p1 = "C:\Users\User\Documents\win-tweaker\Tweaker.csproj"
 $c1 = [System.IO.File]::ReadAllText($p1)
 if (-not $c1.Contains("GpuHwschService.cs")) {
     $c1 = $c1.Replace('<Compile Include="src\Engine\GameModeWnfService.cs" />', "<Compile Include=""src\Engine\GameModeWnfService.cs"" />`r`n    <Compile Include=""src\Engine\GpuHwschService.cs"" />")

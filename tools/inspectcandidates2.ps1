@@ -1,4 +1,4 @@
-$per = Get-Content 'C:\Users\User\Documents\win-tweaker\data\source\win-config\peripheral\desc.md'
+﻿$per = Get-Content 'C:\Users\User\Documents\win-tweaker\data\source\win-config\peripheral\desc.md'
 $pow = Get-Content 'C:\Users\User\Documents\win-tweaker\data\source\win-config\power\desc.md'
 $sys = Get-Content 'C:\Users\User\Documents\win-tweaker\data\source\win-config\system\desc.md'
 $vis = Get-Content 'C:\Users\User\Documents\win-tweaker\data\source\win-config\visibility\desc.md'

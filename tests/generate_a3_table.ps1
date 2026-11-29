@@ -1,4 +1,4 @@
-$rootDir = Split-Path -Parent $PSScriptRoot
+﻿$rootDir = Split-Path -Parent $PSScriptRoot
 Set-Location $rootDir
 $jsonPath = Join-Path $rootDir "data\tweaks.json"
 $json = [System.IO.File]::ReadAllText($jsonPath, [System.Text.Encoding]::UTF8)

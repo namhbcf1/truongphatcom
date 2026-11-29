@@ -1,4 +1,4 @@
-$keys = @(
+﻿$keys = @(
     @{ id='security-dynamic-lock'; p='HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon'; v='EnableGoodbye' },
     @{ id='visibility-icons-only'; p='HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; v='IconsOnly' },
     @{ id='visibility-use-compact-mode'; p='HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; v='UseCompactMode' },

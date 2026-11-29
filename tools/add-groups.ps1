@@ -1,4 +1,4 @@
-# tools\add-groups.ps1
+﻿# tools\add-groups.ps1
 # Добавляет поле "group" сразу после "category" текстовой вставкой, сохраняя форматирование и CRLF.
 
 $jsonPath = "C:\Users\User\Documents\win-tweaker\data\tweaks.json"

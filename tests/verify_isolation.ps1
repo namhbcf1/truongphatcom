@@ -1,4 +1,4 @@
-$rootDir = Split-Path -Parent $PSScriptRoot
+﻿$rootDir = Split-Path -Parent $PSScriptRoot
 Set-Location $rootDir
 
 Write-Host "--- 1. Содержимое %ProgramData%\Tweaker ДО запуска тестов и приложения ---"

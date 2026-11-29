@@ -1,4 +1,4 @@
-$sec = Get-Content 'C:\Users\User\Documents\win-tweaker\data\source\win-config\security\desc.md'
+﻿$sec = Get-Content 'C:\Users\User\Documents\win-tweaker\data\source\win-config\security\desc.md'
 $per = Get-Content 'C:\Users\User\Documents\win-tweaker\data\source\win-config\peripheral\desc.md'
 
 Write-Host "Total sec lines: $($sec.Count)"

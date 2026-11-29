@@ -1,4 +1,4 @@
-Set-Location "C:\Users\User\Documents\win-tweaker"
+﻿Set-Location "C:\Users\User\Documents\win-tweaker"
 git checkout data/tweaks.json
 $c = (Get-Content "data\tweaks.json" | ConvertFrom-Json).Count
 Write-Host "Base git: $c"

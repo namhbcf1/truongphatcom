@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$TweaksJson = "data\tweaks.json",
     [string]$BaseDir = "data\source\win-config"
 )

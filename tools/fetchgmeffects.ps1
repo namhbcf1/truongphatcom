@@ -1,4 +1,4 @@
-try {
+﻿try {
     $code = Invoke-RestMethod -Uri 'https://raw.githubusercontent.com/nohuto/utils/main/gm_effects/main.cpp' -UseBasicParsing
     Write-Host "Found main.cpp, length: $($code.Length)"
     $lines = $code -split "`n"

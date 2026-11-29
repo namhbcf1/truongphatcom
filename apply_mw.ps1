@@ -1,4 +1,4 @@
-$path = "C:\Users\User\Documents\win-tweaker\MainWindow.xaml.cs"
+﻿$path = "C:\Users\User\Documents\win-tweaker\MainWindow.xaml.cs"
 $norm = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8).Replace("`r`n", "`n")
 
 # 1. Add using System.ComponentModel;

@@ -1,4 +1,4 @@
-Add-Type -AssemblyName System.Drawing
+﻿Add-Type -AssemblyName System.Drawing
 $targets = @(
     'docs\prototype\screenshot-dark.png',
     'docs\prototype\screenshot-light.png',

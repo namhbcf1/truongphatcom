@@ -1,4 +1,4 @@
-$path = 'C:\Users\User\Documents\win-tweaker\src\ViewModels\MainViewModel.cs'
+﻿$path = 'C:\Users\User\Documents\win-tweaker\src\ViewModels\MainViewModel.cs'
 $lines = [System.Collections.Generic.List[string]](Get-Content $path)
 
 # 1. Find line with HasRecentJournalActions (around 840)

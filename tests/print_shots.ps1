@@ -1,4 +1,4 @@
-$shots = Get-ChildItem "C:\Users\User\Documents\win-tweaker\docs\prototype\*.png"
+﻿$shots = Get-ChildItem "C:\Users\User\Documents\win-tweaker\docs\prototype\*.png"
 Add-Type -AssemblyName System.Drawing
 foreach ($f in $shots) {
     $img = [System.Drawing.Image]::FromFile($f.FullName)

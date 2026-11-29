@@ -1,4 +1,4 @@
-$app = "C:\Users\User\Documents\win-tweaker\dist\Tweaker.exe"
+﻿$app = "C:\Users\User\Documents\win-tweaker\dist\Tweaker.exe"
 $artDir = "C:\Users\User\.gemini\antigravity\brain\6094a221-bf4d-4b38-be73-a0487ddbba7b"
 $out = Join-Path $artDir "ui-overview-mmcss.png"
 

@@ -1,4 +1,4 @@
-$rootDir = Split-Path -Parent $PSScriptRoot
+﻿$rootDir = Split-Path -Parent $PSScriptRoot
 Set-Location $rootDir
 $exePath = Join-Path $rootDir "dist\Tweaker.exe"
 $memFile = Join-Path $env:TEMP "tweaker_memory.txt"

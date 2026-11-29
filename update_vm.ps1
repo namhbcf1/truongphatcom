@@ -1,4 +1,4 @@
-$path = "C:\Users\User\Documents\win-tweaker\src\ViewModels\MainViewModel.cs"
+﻿$path = "C:\Users\User\Documents\win-tweaker\src\ViewModels\MainViewModel.cs"
 $content = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
 
 # 1. Field _isScreenshotMode

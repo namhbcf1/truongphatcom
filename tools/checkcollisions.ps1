@@ -1,4 +1,4 @@
-$tweaks = Get-Content C:\Users\User\Documents\win-tweaker\data\tweaks.json | ConvertFrom-Json
+﻿$tweaks = Get-Content C:\Users\User\Documents\win-tweaker\data\tweaks.json | ConvertFrom-Json
 $namesToCheck = @(
   'PowerThrottlingOff', 'EnabledActions', 'EnableDsNetRefresh', 'AlwaysComputeQosHints',
   '*DeviceSleepOnDisconnect', '*EnableDynamicPowerGating', 'DMACoalescing', '*EEE', '*SelectiveSuspend', 'PerformanceIdleTime',

@@ -1,4 +1,4 @@
-$candidates = @(
+﻿$candidates = @(
     @{ id="network-directaccess-passive-mode"; file="network/desc.md"; line=995; hive="HKLM"; path="SOFTWARE\Policies\Microsoft\Windows\NetworkConnectivityStatusIndicator"; name="PassiveMode"; apply=1 },
     @{ id="network-wifi-autoconnect-hotspots"; file="network/desc.md"; line=1144; hive="HKLM"; path="Software\Microsoft\wcmsvc\wifinetworkmanager\config"; name="AutoConnectAllowedOEM"; apply=0 },
     @{ id="peripheral-downlevel-browse-printers"; file="peripheral/desc.md"; line=1836; hive="HKCU"; path="Software\Policies\Microsoft\Windows NT\Printers"; name="Downlevel Browse"; apply=0 },

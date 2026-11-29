@@ -1,4 +1,4 @@
-$tweaks = Get-Content -Raw "C:\Users\User\Documents\win-tweaker\data\tweaks.json" | ConvertFrom-Json
+﻿$tweaks = Get-Content -Raw "C:\Users\User\Documents\win-tweaker\data\tweaks.json" | ConvertFrom-Json
 $existingKeys = @{}
 $existingIds = @{}
 foreach ($t in $tweaks) {

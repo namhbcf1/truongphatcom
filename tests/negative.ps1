@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$TestsExe = "dist\Tests.exe",
     [string]$SourceTweaks = "data\tweaks.json"
 )

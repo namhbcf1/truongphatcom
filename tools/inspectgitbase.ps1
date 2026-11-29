@@ -1,4 +1,4 @@
-$raw = git -C "C:\Users\User\Documents\win-tweaker" show ad8afe0e:data/tweaks.json | ConvertFrom-Json
+﻿$raw = git -C "C:\Users\User\Documents\win-tweaker" show ad8afe0e:data/tweaks.json | ConvertFrom-Json
 $ids = @{}
 foreach ($t in $raw) { $ids[$t.id] = $true }
 

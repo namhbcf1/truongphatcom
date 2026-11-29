@@ -1,4 +1,4 @@
-$items = @(
+﻿$items = @(
     # Security
     @{ id="security-pua-protection"; file="security/desc.md"; from=286; to=288; path="Software\Policies\Microsoft\Windows Defender"; name="PUAProtection" },
     @{ id="security-block-at-first-seen"; file="security/desc.md"; from=297; to=299; path="Software\Policies\Microsoft\Windows Defender\MpEngine"; name="DisableBlockAtFirstSeen" },

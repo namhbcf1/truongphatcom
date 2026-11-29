@@ -1,4 +1,4 @@
-$candidates = @(
+﻿$candidates = @(
     # Security
     @{ id="security-pua-protection"; file="security/desc.md"; line=287; hive="HKLM"; path="Software\Policies\Microsoft\Windows Defender"; name="PUAProtection"; apply=1 },
     @{ id="security-block-at-first-seen"; file="security/desc.md"; line=298; hive="HKLM"; path="Software\Policies\Microsoft\Windows Defender\MpEngine"; name="DisableBlockAtFirstSeen"; apply=0 },

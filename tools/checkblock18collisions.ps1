@@ -1,4 +1,4 @@
-$tweaks = Get-Content 'C:\Users\User\Documents\win-tweaker\data\tweaks.json' -Raw | ConvertFrom-Json
+﻿$tweaks = Get-Content 'C:\Users\User\Documents\win-tweaker\data\tweaks.json' -Raw | ConvertFrom-Json
 
 $block18 = @(
     @{ id="security-disable-system-restore-config"; hive="HKLM"; path="Software\Policies\Microsoft\Windows NT\SystemRestore"; name="DisableConfig" },

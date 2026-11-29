@@ -1,4 +1,4 @@
-$csharpCode = @"
+﻿$csharpCode = @"
 using System;
 using System.Runtime.InteropServices;
 

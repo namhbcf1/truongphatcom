@@ -1,4 +1,4 @@
-$items = @(
+﻿$items = @(
     @{ file="security/desc.md"; from=1111; to=1115; path="Software\Policies\Microsoft\Windows NT\SystemRestore"; name="DisableConfig" },
     @{ file="security/desc.md"; from=1161; to=1165; path="Software\Policies\Microsoft\Windows\System"; name="BlockDomainPicturePassword" },
     @{ file="security/desc.md"; from=1174; to=1177; path="Software\Policies\Microsoft\Windows\RemovableStorageDevices\{53f5630d-b6bf-11d0-94f2-00a0c91efb8b}"; name="Deny_Write" },

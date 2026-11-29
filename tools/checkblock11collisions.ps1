@@ -1,4 +1,4 @@
-$tweaks = Get-Content C:\Users\User\Documents\win-tweaker\data\tweaks.json | ConvertFrom-Json
+﻿$tweaks = Get-Content C:\Users\User\Documents\win-tweaker\data\tweaks.json | ConvertFrom-Json
 
 $idsToCheck = @(
   'system-disable-bsod-autoreboot', 'system-auto-end-tasks', 'system-hung-app-timeout', 'system-wait-to-kill-service-timeout',

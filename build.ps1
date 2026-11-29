@@ -1,97 +1,106 @@
-﻿# WinTweaker Build Script (.NET Framework 4.x / MSBuild)
+﻿#Requires -Version 5.1
+<#
+.SYNOPSIS
+    Axis / WinTweaker Build Script (.NET Framework 4.x / MSBuild) (NexCore Standard).
+#>
+[CmdletBinding()]
 param(
-    [switch]$SkipVerify
+    [switch]$SkipVerify,
+    [switch]$DebugMode
 )
+
 $ErrorActionPreference = "Stop"
+$script:Sw = [System.Diagnostics.Stopwatch]::StartNew()
+$script:EnableDebug = $DebugMode -or ($env:NEXCORE_DEBUG -eq "1")
 
-Write-Host "==================================================================" -ForegroundColor Cyan
-Write-Host "       BUILD WINTWEAKER & TESTS (.NET FRAMEWORK 4.x / MSBUILD)    " -ForegroundColor Cyan
-Write-Host "==================================================================" -ForegroundColor Cyan
+function Write-NexCoreLog {
+    param(
+        [Parameter(Mandatory = $true)][ValidateSet("INFO", "SUCCESS", "WARN", "ERROR", "DEBUG")][string]$Level,
+        [Parameter(Mandatory = $true)][string]$Message
+    )
+    if ($Level -eq "DEBUG" -and -not $script:EnableDebug) { return }
+    $color = switch ($Level) {
+        "SUCCESS" { "Green" }
+        "WARN"    { "Yellow" }
+        "ERROR"   { "Red" }
+        "DEBUG"   { "DarkGray" }
+        default   { "Gray" }
+    }
+    Write-Host ("[{0,-7}] {1}" -f $Level, $Message) -ForegroundColor $color
+}
 
-$frameworkDir = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319"
-$msBuildExe = Join-Path $frameworkDir "MSBuild.exe"
+Write-Host "======================================================================" -ForegroundColor Cyan
+Write-Host "  NexCore | AXIS Build System (.NET Framework 4.x / MSBuild) v1.1" -ForegroundColor Cyan
+Write-Host "======================================================================" -ForegroundColor Cyan
 
-if (-not (Test-Path $msBuildExe)) {
-    $frameworkDir = "C:\Windows\Microsoft.NET\Framework\v4.0.30319"
+try {
+    $frameworkDir = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319"
     $msBuildExe = Join-Path $frameworkDir "MSBuild.exe"
-}
+    if (-not (Test-Path -LiteralPath $msBuildExe)) {
+        $frameworkDir = "C:\Windows\Microsoft.NET\Framework\v4.0.30319"
+        $msBuildExe = Join-Path $frameworkDir "MSBuild.exe"
+    }
+    if (-not (Test-Path -LiteralPath $msBuildExe)) {
+        throw "MSBuild.exe not found in $frameworkDir"
+    }
+    Write-NexCoreLog -Level "SUCCESS" -Message "[1/5] MSBuild compiler: $msBuildExe"
 
-if (-not (Test-Path $msBuildExe)) {
-    Write-Host "[ERROR] MSBuild.exe not found in $frameworkDir!" -ForegroundColor Red
-    exit 1
-}
+    $distDir = Join-Path $PSScriptRoot "dist"
+    if (-not (Test-Path -LiteralPath $distDir)) {
+        New-Item -ItemType Directory -Path $distDir -Force | Out-Null
+    }
 
-Write-Host "[1/5] Compiler found: $msBuildExe" -ForegroundColor Green
+    $tweakerProj = Join-Path $PSScriptRoot "Tweaker.csproj"
+    $testsProj = Join-Path $PSScriptRoot "Tests\Tests.csproj"
 
-$distDir = Join-Path $PSScriptRoot "dist"
-if (-not (Test-Path $distDir)) {
-    New-Item -ItemType Directory -Path $distDir -Force | Out-Null
-}
+    Write-NexCoreLog -Level "INFO" -Message "[2/5] Compiling Axis.exe (WPF / BAML / Embedded tweaks.json)..."
+    $p1 = Start-Process -FilePath $msBuildExe -ArgumentList @($tweakerProj, "/t:Rebuild", "/p:Configuration=Release", "/p:Platform=AnyCPU", "/v:minimal", "/nologo") -Wait -NoNewWindow -PassThru
+    if ($p1.ExitCode -ne 0) {
+        Write-NexCoreLog -Level "ERROR" -Message "Axis.exe build failed with exit code $($p1.ExitCode)"
+        exit $p1.ExitCode
+    }
 
-$tweakerProj = Join-Path $PSScriptRoot "Tweaker.csproj"
-$testsProj = Join-Path $PSScriptRoot "Tests\Tests.csproj"
+    Write-NexCoreLog -Level "INFO" -Message "[3/5] Compiling Tests.exe (Console test runner)..."
+    $p2 = Start-Process -FilePath $msBuildExe -ArgumentList @($testsProj, "/t:Rebuild", "/p:Configuration=Release", "/p:Platform=AnyCPU", "/v:minimal", "/nologo") -Wait -NoNewWindow -PassThru
+    if ($p2.ExitCode -ne 0) {
+        Write-NexCoreLog -Level "ERROR" -Message "Tests.exe build failed with exit code $($p2.ExitCode)"
+        exit $p2.ExitCode
+    }
 
-Write-Host "[2/5] Compiling Axis.exe (WPF / BAML / Embedded tweaks.json)..." -ForegroundColor Yellow
-$tweakerArgs = @(
-    $tweakerProj,
-    "/t:Rebuild",
-    "/p:Configuration=Release",
-    "/p:Platform=AnyCPU",
-    "/v:minimal",
-    "/nologo"
-)
-$p1 = Start-Process -FilePath $msBuildExe -ArgumentList $tweakerArgs -Wait -NoNewWindow -PassThru
-if ($p1.ExitCode -ne 0) {
-    Write-Host "[ERROR] Axis.exe build failed with exit code $($p1.ExitCode)!" -ForegroundColor Red
-    exit $p1.ExitCode
-}
+    $axisExe = Join-Path $distDir "Axis.exe"
+    $testsExe = Join-Path $distDir "Tests.exe"
+    $legacyTweaker = Join-Path $distDir "Tweaker.exe"
+    if (Test-Path -LiteralPath $legacyTweaker) {
+        Remove-Item -LiteralPath $legacyTweaker -Force -ErrorAction SilentlyContinue
+    }
 
-Write-Host "[3/5] Compiling Tests.exe (Console test runner)..." -ForegroundColor Yellow
-$testsArgs = @(
-    $testsProj,
-    "/t:Rebuild",
-    "/p:Configuration=Release",
-    "/p:Platform=AnyCPU",
-    "/v:minimal",
-    "/nologo"
-)
-$p2 = Start-Process -FilePath $msBuildExe -ArgumentList $testsArgs -Wait -NoNewWindow -PassThru
-if ($p2.ExitCode -ne 0) {
-    Write-Host "[ERROR] Tests.exe build failed with exit code $($p2.ExitCode)!" -ForegroundColor Red
-    exit $p2.ExitCode
-}
+    if (-not ((Test-Path -LiteralPath $axisExe) -and (Test-Path -LiteralPath $testsExe))) {
+        Write-NexCoreLog -Level "ERROR" -Message "Expected binaries were not generated in $distDir"
+        exit 1
+    }
 
-$axisExe = Join-Path $distDir "Axis.exe"
-$testsExe = Join-Path $distDir "Tests.exe"
-
-$legacyTweaker = Join-Path $distDir "Tweaker.exe"
-if (Test-Path $legacyTweaker) {
-    Remove-Item $legacyTweaker -Force -ErrorAction SilentlyContinue
-}
-
-if ((Test-Path $axisExe) -and (Test-Path $testsExe)) {
-    $s1 = [math]::Round((Get-Item $axisExe).Length / 1KB, 1)
-    $s2 = [math]::Round((Get-Item $testsExe).Length / 1KB, 1)
-
-    Write-Host "[4/5] Both binaries built successfully!" -ForegroundColor Green
-    Write-Host "  -> Axis.exe (Flagship): $axisExe ($s1 KB, target: < 5 MB)" -ForegroundColor Cyan
-    Write-Host "  -> Tests.exe:           $testsExe ($s2 KB)" -ForegroundColor Cyan
+    $s1 = [math]::Round((Get-Item -LiteralPath $axisExe).Length / 1KB, 1)
+    $s2 = [math]::Round((Get-Item -LiteralPath $testsExe).Length / 1KB, 1)
+    Write-NexCoreLog -Level "SUCCESS" -Message "[4/5] Built Axis.exe ($s1 KB) and Tests.exe ($s2 KB)"
 
     if (-not $SkipVerify) {
         $verifyScript = Join-Path $PSScriptRoot "verify-all.ps1"
-        if (Test-Path $verifyScript) {
-            Write-Host "`n[5/5] Running mandatory code & tweak verification suite (verify-all.ps1)..." -ForegroundColor Yellow
-            & $verifyScript
+        if (Test-Path -LiteralPath $verifyScript) {
+            Write-NexCoreLog -Level "INFO" -Message "[5/5] Running verification suite (verify-all.ps1)..."
+            $vArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $verifyScript)
+            if ($script:EnableDebug) { $vArgs += "-DebugMode" }
+            & powershell.exe @vArgs
             if ($LASTEXITCODE -ne 0) {
-                Write-Host "[ERROR] Verification failed! Build rejected." -ForegroundColor Red
+                Write-NexCoreLog -Level "ERROR" -Message "Verification failed with exit code $LASTEXITCODE"
                 exit $LASTEXITCODE
             }
         }
     }
 
-    Write-Host "==================================================================" -ForegroundColor Cyan
+    $script:Sw.Stop()
+    Write-NexCoreLog -Level "SUCCESS" -Message ("Build completed successfully ({0:N1} ms)." -f $script:Sw.Elapsed.TotalMilliseconds)
     exit 0
-} else {
-    Write-Host "[ERROR] One or more target binaries were not generated!" -ForegroundColor Red
+} catch {
+    Write-NexCoreLog -Level "ERROR" -Message "Build aborted: $($_.Exception.Message)"
     exit 1
 }

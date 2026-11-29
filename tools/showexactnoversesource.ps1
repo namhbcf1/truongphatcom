@@ -1,4 +1,4 @@
-$tw = Get-Content 'C:\Users\User\Documents\win-tweaker\data\tweaks.json' -Raw | ConvertFrom-Json
+﻿$tw = Get-Content 'C:\Users\User\Documents\win-tweaker\data\tweaks.json' -Raw | ConvertFrom-Json
 $samples = @(
     "system-game-mode-allow-auto",
     "system-game-mode-gpu-yield",

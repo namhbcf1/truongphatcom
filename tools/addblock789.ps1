@@ -1,4 +1,4 @@
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+﻿[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $jsonPath = "C:\Users\User\Documents\win-tweaker\data\tweaks.json"
 $content = Get-Content -Path $jsonPath -Raw -Encoding UTF8
 $items = [System.Collections.ArrayList]@($content | ConvertFrom-Json)

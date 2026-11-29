@@ -1,4 +1,4 @@
-$files = Get-ChildItem -Recurse "C:\Users\User\Documents\win-tweaker\data\source\win-config" -Filter "*.md"
+﻿$files = Get-ChildItem -Recurse "C:\Users\User\Documents\win-tweaker\data\source\win-config" -Filter "*.md"
 
 foreach ($f in $files) {
     $lines = Get-Content $f.FullName

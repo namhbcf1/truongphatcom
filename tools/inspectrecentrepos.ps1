@@ -1,4 +1,4 @@
-$repos = @("dsc-verify", "thread-sim", "win32-ui", "regkit")
+﻿$repos = @("dsc-verify", "thread-sim", "win32-ui", "regkit")
 foreach ($r in $repos) {
     Write-Host "=== Repo: $r ==="
     $c = Invoke-RestMethod -Uri "https://api.github.com/repos/nohuto/$r/commits" -Headers @{ "User-Agent" = "WinTweaker" }

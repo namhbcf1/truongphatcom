@@ -1,4 +1,4 @@
-$c = Get-Content 'C:\Users\User\Documents\win-tweaker\MainWindow.xaml'
+﻿$c = Get-Content 'C:\Users\User\Documents\win-tweaker\MainWindow.xaml'
 for ($i=0; $i -lt $c.Count; $i++) {
     if ($c[$i] -match 'System Specs Card') {
         Write-Host "Found at line $i"

@@ -1,4 +1,4 @@
-$srcDir = "C:\Users\User\Documents\win-tweaker\data\source\win-config"
+﻿$srcDir = "C:\Users\User\Documents\win-tweaker\data\source\win-config"
 $tweaks = Get-Content 'C:\Users\User\Documents\win-tweaker\data\tweaks.json' -Raw | ConvertFrom-Json
 
 $existingIds = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)

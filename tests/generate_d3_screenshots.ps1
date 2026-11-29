@@ -1,4 +1,4 @@
-$rootDir = Split-Path -Parent $PSScriptRoot
+﻿$rootDir = Split-Path -Parent $PSScriptRoot
 Set-Location $rootDir
 $exe = Join-Path $rootDir "dist\Tweaker.exe"
 $docsProto = Join-Path $rootDir "docs\prototype"

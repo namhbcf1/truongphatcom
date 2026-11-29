@@ -1,4 +1,4 @@
-# tools\list-tweaks.ps1
+﻿# tools\list-tweaks.ps1
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $tweaksJsonPath = Join-Path $repoRoot "data\tweaks.json"
 $baseSourceDir = Join-Path $repoRoot "data\source\win-config"

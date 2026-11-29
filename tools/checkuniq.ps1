@@ -1,4 +1,4 @@
-$ids = @(
+﻿$ids = @(
     'security-disable-system-restore-config',
     'security-block-domain-picture-password',
     'peripheral-no-autorun',

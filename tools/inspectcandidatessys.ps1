@@ -1,4 +1,4 @@
-$sys = Get-Content 'C:\Users\User\Documents\win-tweaker\data\source\win-config\system\desc.md'
+﻿$sys = Get-Content 'C:\Users\User\Documents\win-tweaker\data\source\win-config\system\desc.md'
 
 Write-Host "Total sys lines: $($sys.Count)"
 Write-Host "=== SYS 8660..8690 ==="

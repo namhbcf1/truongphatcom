@@ -1,4 +1,4 @@
-$f = "C:\Users\User\Documents\win-tweaker\Tests\Tests.csproj"
+﻿$f = "C:\Users\User\Documents\win-tweaker\Tests\Tests.csproj"
 $txt = [System.IO.File]::ReadAllText($f)
 $target = '<Compile Include="..\src\Engine\SteamConfigHelper.cs" />'
 $replacement = "<Compile Include=""..\src\Engine\SteamConfigHelper.cs"" />`r`n    <Compile Include=""..\src\Engine\GameModeWnfService.cs"" />"

@@ -1,4 +1,4 @@
-# tools\scan-candidates.ps1
+﻿# tools\scan-candidates.ps1
 param(
     [string]$Mode = "Records" # "Records" (57 записей по строкам 140-317) или "Candidates" (анализ блоков-кандидатов)
 )

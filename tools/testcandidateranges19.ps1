@@ -1,4 +1,4 @@
-$items = @(
+﻿$items = @(
     @{ id="network-directaccess-passive-mode"; file="network/desc.md"; from=994; to=996; path="SOFTWARE\Policies\Microsoft\Windows\NetworkConnectivityStatusIndicator"; name="PassiveMode" },
     @{ id="network-wifi-autoconnect-hotspots"; file="network/desc.md"; line=1144; from=1143; to=1145; path="Software\Microsoft\wcmsvc\wifinetworkmanager\config"; name="AutoConnectAllowedOEM" },
     @{ id="peripheral-downlevel-browse-printers"; file="peripheral/desc.md"; from=1835; to=1837; path="Software\Policies\Microsoft\Windows NT\Printers"; name="Downlevel Browse" },

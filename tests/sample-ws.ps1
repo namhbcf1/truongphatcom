@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$TweakerExe = "dist\Tweaker.exe",
     [string]$BaselineExe = "Tests\baseline\bin\BaselineWindow.exe",
     [string]$OutputFile = "tests\out\sample_ws_raw.txt"

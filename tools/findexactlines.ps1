@@ -1,4 +1,4 @@
-$path = 'C:\Users\User\Documents\win-tweaker\src\ViewModels\MainViewModel.cs'
+﻿$path = 'C:\Users\User\Documents\win-tweaker\src\ViewModels\MainViewModel.cs'
 $lines = Get-Content $path
 for ($i = 0; $i -lt $lines.Count; $i++) {
     if ($lines[$i] -match 'JournalCountDisplay') {

@@ -1,4 +1,4 @@
-Set-Location C:\Users\User\Documents\win-tweaker
+﻿Set-Location C:\Users\User\Documents\win-tweaker
 
 [xml]$sitemap = Get-Content docs/sitemap-0.xml
 $urls = $sitemap.urlset.url.loc

@@ -1,4 +1,4 @@
-# tests\benchmark-memory.ps1
+﻿# tests\benchmark-memory.ps1
 $baselineExe = "C:\Users\User\Documents\win-tweaker\Tests\baseline\bin\BaselineWindow.exe"
 $tweakerExe = "C:\Users\User\Documents\win-tweaker\dist\Tweaker.exe"
 

@@ -1,4 +1,4 @@
-# 5 runs of Baseline
+﻿# 5 runs of Baseline
 $results = @()
 for ($i = 1; $i -le 5; $i++) {
     Remove-Item "$env:TEMP\baseline_first_render.txt" -ErrorAction SilentlyContinue

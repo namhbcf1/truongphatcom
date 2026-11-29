@@ -1,4 +1,4 @@
-$files = @(
+﻿$files = @(
     'App.xaml.cs',
     'MainWindow.xaml',
     'MainWindow.xaml.cs',

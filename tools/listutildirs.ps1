@@ -1,4 +1,4 @@
-$dirs = @("ri_flagtest", "riflags", "xhci_imod", "heap_dump", "msd_test")
+﻿$dirs = @("ri_flagtest", "riflags", "xhci_imod", "heap_dump", "msd_test")
 foreach ($d in $dirs) {
     Write-Host "=== $d ==="
     try {

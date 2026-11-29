@@ -1,4 +1,4 @@
-$raw = [System.IO.File]::ReadAllText('C:\Users\User\Documents\win-tweaker\src\ViewModels\MainViewModel.cs')
+﻿$raw = [System.IO.File]::ReadAllText('C:\Users\User\Documents\win-tweaker\src\ViewModels\MainViewModel.cs')
 $idx = $raw.IndexOf('public string LastRestorePointDisplay')
 Write-Host "Index: $idx"
 if ($idx -ge 0) {

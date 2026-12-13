@@ -1,6 +1,8 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
+using System.Security.Principal;
 using System.Threading;
 using System.Windows;
 using System.Windows.Media;
@@ -42,6 +44,12 @@ namespace WinTweaker
             bool createdNew = true;
             if (!bypassSingleInstance)
             {
+                if (!IsRunningAsAdmin())
+                {
+                    TryRelaunchAsAdmin(args);
+                    return;
+                }
+
                 try
                 {
                     _singleInstanceMutex = new Mutex(true, @"Local\truongphatcom_SingleInstance_Mutex", out createdNew);
@@ -107,6 +115,56 @@ namespace WinTweaker
             MemAppCtorPm = Process.GetCurrentProcess().PrivateMemorySize64;
 
             app.Run();
+        }
+
+        private static bool IsRunningAsAdmin()
+        {
+            try
+            {
+                WindowsIdentity id = WindowsIdentity.GetCurrent();
+                WindowsPrincipal principal = new WindowsPrincipal(id);
+                return principal.IsInRole(WindowsBuiltInRole.Administrator);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static void TryRelaunchAsAdmin(string[] args)
+        {
+            try
+            {
+                string exePath = Assembly.GetExecutingAssembly().Location;
+                string argLine = "";
+                if (args != null && args.Length > 0)
+                {
+                    string[] quoted = new string[args.Length];
+                    for (int i = 0; i < args.Length; i++)
+                    {
+                        string a = args[i] ?? "";
+                        quoted[i] = a.IndexOf(' ') >= 0 ? ("\"" + a.Replace("\"", "\\\"") + "\"") : a;
+                    }
+                    argLine = string.Join(" ", quoted);
+                }
+
+                ProcessStartInfo psi = new ProcessStartInfo
+                {
+                    FileName = exePath,
+                    Arguments = argLine,
+                    UseShellExecute = true,
+                    Verb = "runas"
+                };
+                Process.Start(psi);
+            }
+            catch
+            {
+                MessageBox.Show(
+                    "Ứng dụng truongphatcom bắt buộc phải chạy với quyền Administrator cao nhất.\n\nVui lòng bấm Yes ở hộp thoại UAC hoặc chuột phải vào file EXE -> Run as administrator.",
+                    "truongphatcom — Yêu cầu quyền Administrator",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
         }
 
         private static void WriteCrashLog(Exception ex, string source)

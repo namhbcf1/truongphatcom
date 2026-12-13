@@ -12,7 +12,7 @@ namespace WinTweaker.Engine
     public static class TelemetryService
     {
         public const string EndpointUrl = "https://truongphatdpi-reports.bangachieu2.workers.dev/v1/events";
-        public const string AppVersion = "3.4.0";
+        public const string AppVersion = "3.4.1";
         public const string GithubRepo = "namhbcf1/truongphatcom";
         public const string GithubRepoUrl = "https://github.com/namhbcf1/truongphatcom";
 

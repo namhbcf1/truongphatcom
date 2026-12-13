@@ -738,7 +738,7 @@ namespace WinTweaker.ViewModels
         {
             get { return this.RevertableCount > 0 ? string.Format("Hoàn tác tất cả ({0})", this.RevertableCount) : "Hoàn tác tất cả"; }
         }
-        public string AppVersionDisplay { get { return "v3.4.1 • 2026"; } }
+        public string AppVersionDisplay { get { return "v3.4.2 • 2026"; } }
         public string DatabaseStatsDisplay { get { return string.Format("{0} tinh chỉnh • 12 danh mục", this.TotalTweaksCount); } }
         public string EngineSummaryFooterText { get { return string.Format("truongphatcom Engine v3.4 • {0} tinh chỉnh, ảnh chụp state.json riêng biệt và WinAPI trực tiếp không phụ thuộc ngoài.", this.TotalTweaksCount); } }
 
@@ -1671,7 +1671,7 @@ namespace WinTweaker.ViewModels
 
                 if (this._isRealMode)
                 {
-                    TelemetryService.SendEventAsync("startup", 0, specs);
+                    TelemetryService.SendEventAsync(TelemetryService.HealthyLaunch, 0, specs);
                     SystemMetrics instant = this._systemInfoService.CollectInstantStartupSnapshot(this._pingCustomHost);
                     this.UpdateLiveMetricsUI(instant);
                 }

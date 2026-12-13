@@ -2366,7 +2366,7 @@ namespace WinTweaker.Tests
                 cleanSpec);
 
             string json = TelemetryService.BuildEventJson(
-                "startup",
+                TelemetryService.HealthyLaunch,
                 0,
                 19044,
                 "truongphatcom/Laptop+Test",
@@ -2377,6 +2377,8 @@ namespace WinTweaker.Tests
 
             var js = new System.Web.Script.Serialization.JavaScriptSerializer();
             var parsed = js.Deserialize<Dictionary<string, object>>(json);
+            Assert((string)parsed["code"] == "heartbeat",
+                "TelemetryService: Khởi động bình thường không tạo báo cáo lỗi", json);
             bool hasAllKeys = parsed != null && parsed.Count == 11 &&
                 parsed.ContainsKey("at") && parsed.ContainsKey("board") && parsed.ContainsKey("build") &&
                 parsed.ContainsKey("code") && parsed.ContainsKey("cpu") && parsed.ContainsKey("gpu") &&
@@ -2386,7 +2388,7 @@ namespace WinTweaker.Tests
             string verVal = parsed != null && parsed.ContainsKey("version") ? parsed["version"].ToString() : "";
             bool idHexOk = idVal.Length == 32 && System.Text.RegularExpressions.Regex.IsMatch(idVal, "^[a-f0-9]{32}$");
             Assert(hasAllKeys && idHexOk && verVal == TelemetryService.AppVersion,
-                "TelemetryService_BuildEventJson: Đủ 11 trường schema Cloudflare Worker, id 32 hex, version 3.4.0",
+                "TelemetryService_BuildEventJson: Đủ 11 trường schema Cloudflare Worker, id 32 hex, version " + TelemetryService.AppVersion,
                 string.Format("keys={0}, idLen={1}, ver={2}", parsed != null ? parsed.Count : 0, idVal.Length, verVal));
         }
     }

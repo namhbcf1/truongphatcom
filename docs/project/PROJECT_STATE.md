@@ -1,5 +1,7 @@
 # PROJECT_STATE.md — Current Operational State
 
+2026-12-13 — Successful hardware collection now sends one `heartbeat` per session. The shared issue register reserves `startup` for launch failures. Added a payload regression test.
+
 **Last Updated**: 2026-11-27  
 **Version**: v3.4.0 (2026 Bento Telemetry Design System, Instant Frame-0 Dashboard, 921 Tweaks incl. CS2 LAN Recommended & Scheduled Tasks, Freeze Guard)  
 **Binary Output**: `dist/Axis.exe` (1.51 MB, standalone x64, 921 tweaks, 254 curated recommended)

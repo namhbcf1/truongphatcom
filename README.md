@@ -1,4 +1,4 @@
-# truongphatcom (`v3.4.0`)
+# truongphatcom (`v3.4.2`)
 
 **truongphatcom** là công cụ tối ưu hóa Windows 10/11 chuyên game, giảm độ trễ hệ thống (DPC Latency, GPU/MMCSS, mạng, Registry) được Việt hóa **100%** với cơ chế bảo vệ an toàn tuyệt đối cho Anti-Cheat và các dịch vụ thiết yếu của Windows.
 

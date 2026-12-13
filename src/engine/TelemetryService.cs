@@ -12,7 +12,9 @@ namespace WinTweaker.Engine
     public static class TelemetryService
     {
         public const string EndpointUrl = "https://truongphatdpi-reports.bangachieu2.workers.dev/v1/events";
-        public const string AppVersion = "3.4.1";
+        // The shared collector reserves "startup" for a failed launch.
+        public const string HealthyLaunch = "heartbeat";
+        public const string AppVersion = "3.4.2";
         public const string GithubRepo = "namhbcf1/truongphatcom";
         public const string GithubRepoUrl = "https://github.com/namhbcf1/truongphatcom";
 
@@ -81,7 +83,7 @@ namespace WinTweaker.Engine
             string ram,
             string board)
         {
-            string safeCode = string.IsNullOrEmpty(code) ? "startup" : code.Trim().ToLowerInvariant();
+            string safeCode = string.IsNullOrWhiteSpace(code) ? HealthyLaunch : code.Trim().ToLowerInvariant();
             int safeLine = (safeCode == "panic") ? Math.Max(0, Math.Min(line, 10000000)) : 0;
             int safeBuild = (osBuild > 0 && osBuild < 1000000) ? osBuild : 19045;
             long unixSeconds = (long)(DateTime.UtcNow - UnixEpoch).TotalSeconds;
@@ -105,7 +107,7 @@ namespace WinTweaker.Engine
 
         public static void SendEventAsync(string code, int line, SystemSpecs specs)
         {
-            if (string.Equals(code, "startup", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(code, HealthyLaunch, StringComparison.OrdinalIgnoreCase))
             {
                 if (Interlocked.Exchange(ref _startupSent, 1) != 0)
                 {

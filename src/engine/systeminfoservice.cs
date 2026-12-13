@@ -25,14 +25,14 @@ namespace WinTweaker.Engine
 
         public SystemSpecs()
         {
-            this.Cpu = "Нет данных";
-            this.Motherboard = "Нет данных";
-            this.Gpu = "Нет данных";
-            this.TotalRam = "Нет данных";
-            this.Disks = "Нет данных";
+            this.Cpu = "Không có dữ liệu";
+            this.Motherboard = "Không có dữ liệu";
+            this.Gpu = "Không có dữ liệu";
+            this.TotalRam = "Không có dữ liệu";
+            this.Disks = "Không có dữ liệu";
             this.DisksList = new List<string>();
-            this.Os = "Нет данных";
-            this.Gateway = "Нет данных";
+            this.Os = "Không có dữ liệu";
+            this.Gateway = "Không có dữ liệu";
         }
     }
 
@@ -79,25 +79,25 @@ namespace WinTweaker.Engine
             this.CpuTempDisplay = "";
             this.GpuLoadPercent = 0.0;
             this.IsGpuLoadAvailable = false;
-            this.GpuLoadDisplay = "Недоступно";
-            this.GpuDetailDisplay = "Опрос видеокарты...";
+            this.GpuLoadDisplay = "Không khả dụng";
+            this.GpuDetailDisplay = "Đang đọc thông số GPU...";
             this.RamUsedGb = 0.0;
             this.RamFreeGb = 0.0;
             this.RamTotalGb = 0.0;
             this.RamLoadPercent = 0.0;
             this.DiskActivityPercent = 0.0;
-            this.DiskActivityDisplay = "Недоступно";
-            this.DiskSpaceDisplay = "Нет данных";
+            this.DiskActivityDisplay = "Không khả dụng";
+            this.DiskSpaceDisplay = "Không có dữ liệu";
             this.NetworkRxKbPerSec = 0.0;
             this.NetworkTxKbPerSec = 0.0;
-            this.NetworkRateDisplay = "↓ 0 КБ/с  ↑ 0 КБ/с";
-            this.NetworkDetailDisplay = "Активный канал";
+            this.NetworkRateDisplay = "↓ 0 KB/s  ↑ 0 KB/s";
+            this.NetworkDetailDisplay = "Kết nối đang hoạt động";
             this.UptimeDisplay = "—";
             this.ProcessCount = 0;
             this.PingMs = -1;
-            this.PingDisplay = "Нет данных";
-            this.TempDisplay = "Нет данных";
-            this.TempStatus = "Датчик недоступен";
+            this.PingDisplay = "Không có dữ liệu";
+            this.TempDisplay = "Không có dữ liệu";
+            this.TempStatus = "Cảm biến không khả dụng";
             this.LastUpdatedDisplay = DateTime.Now.ToString("HH:mm:ss");
         }
     }
@@ -159,7 +159,7 @@ namespace WinTweaker.Engine
         private volatile string _cachedGateway = null;
         private DateTime _gatewayCacheUtc = DateTime.MinValue;
         private long _cachedPingMs = -1;
-        private volatile string _cachedPingDisplay = "Нет данных";
+        private volatile string _cachedPingDisplay = "Không có dữ liệu";
         private DateTime _pingCacheUtc = DateTime.MinValue;
         private int _pingInFlight = 0;
 
@@ -210,14 +210,14 @@ namespace WinTweaker.Engine
                         {
                             string cpuName = nameVal.ToString().Trim();
                             cpuName = System.Text.RegularExpressions.Regex.Replace(cpuName, @"\s+\d+-Core\s+Processor", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
-                            specs.Cpu = string.Format("{0} ({1} потоков)", cpuName, Environment.ProcessorCount);
+                            specs.Cpu = string.Format("{0} ({1} luồng)", cpuName, Environment.ProcessorCount);
                         }
                     }
                 }
             }
             catch
             {
-                specs.Cpu = "Нет данных";
+                specs.Cpu = "Không có dữ liệu";
             }
 
             // 2. Материнская плата
@@ -232,13 +232,13 @@ namespace WinTweaker.Engine
                         string mfgStr = mfg != null ? mfg.ToString().Trim() : "";
                         string prodStr = prod != null ? prod.ToString().Trim() : "";
                         string combined = (mfgStr + " " + prodStr).Trim();
-                        specs.Motherboard = string.IsNullOrEmpty(combined) ? "Нет данных" : combined;
+                        specs.Motherboard = string.IsNullOrEmpty(combined) ? "Không có dữ liệu" : combined;
                     }
                 }
             }
             catch
             {
-                specs.Motherboard = "Нет данных";
+                specs.Motherboard = "Không có dữ liệu";
             }
 
             // 3. Видеокарта
@@ -279,7 +279,7 @@ namespace WinTweaker.Engine
                                                     double gb = (double)bytes / (1024.0 * 1024.0 * 1024.0);
                                                     if (gb > 0)
                                                     {
-                                                        memStr = string.Format(" ({0:F1} ГБ)", gb);
+                                                        memStr = string.Format(" ({0:F1} GB)", gb);
                                                     }
                                                 }
                                                 catch { }
@@ -299,15 +299,15 @@ namespace WinTweaker.Engine
                 }
                 else
                 {
-                    specs.Gpu = "Нет данных";
+                    specs.Gpu = "Không có dữ liệu";
                 }
             }
             catch
             {
-                specs.Gpu = "Нет данных";
+                specs.Gpu = "Không có dữ liệu";
             }
 
-            // 4. Память
+            // 4. RAM
             try
             {
                 MEMORYSTATUSEX mem = new MEMORYSTATUSEX();
@@ -315,15 +315,15 @@ namespace WinTweaker.Engine
                 if (GlobalMemoryStatusEx(ref mem))
                 {
                     double totalGb = (double)mem.ullTotalPhys / (1024.0 * 1024.0 * 1024.0);
-                    specs.TotalRam = string.Format("{0:F1} ГБ", totalGb);
+                    specs.TotalRam = string.Format("{0:F1} GB", totalGb);
                 }
             }
             catch
             {
-                specs.TotalRam = "Нет данных";
+                specs.TotalRam = "Không có dữ liệu";
             }
 
-            // 5. Диски
+            // 5. Ổ cứng
             try
             {
                 List<string> diskList = new List<string>();
@@ -336,7 +336,7 @@ namespace WinTweaker.Engine
                         double freeGb = (double)d.TotalFreeSpace / (1024.0 * 1024.0 * 1024.0);
                         double totalGb = (double)d.TotalSize / (1024.0 * 1024.0 * 1024.0);
                         string name = d.Name.TrimEnd('\\', ':');
-                                                string diskStr = string.Format("{0}: {1:F0} ГБ свободно из {2:F0} ГБ", name, freeGb, totalGb);
+                                                string diskStr = string.Format("{0}: {1:F0} GB trống / {2:F0} GB", name, freeGb, totalGb);
                         diskList.Add(diskStr);
                         specs.DisksList.Add(diskStr);
                     }
@@ -348,12 +348,12 @@ namespace WinTweaker.Engine
                 }
                 else
                 {
-                    specs.Disks = "Нет данных";
+                    specs.Disks = "Không có dữ liệu";
                 }
             }
             catch
             {
-                specs.Disks = "Нет данных";
+                specs.Disks = "Không có dữ liệu";
             }
 
             // 6. ОС
@@ -390,7 +390,7 @@ namespace WinTweaker.Engine
                         }
                         if (!string.IsNullOrEmpty(bStr))
                         {
-                            sb.Append(" (Сборка ").Append(bStr);
+                            sb.Append(" (Bản dựng ").Append(bStr);
                             if (!string.IsNullOrEmpty(uStr))
                             {
                                 sb.Append(".").Append(uStr);
@@ -403,17 +403,17 @@ namespace WinTweaker.Engine
             }
             catch
             {
-                specs.Os = "Нет данных";
+                specs.Os = "Không có dữ liệu";
             }
 
-            // 7. Шлюз
+            // 7. Gateway
             try
             {
                 specs.Gateway = this.GetDefaultGatewayAddress();
             }
             catch
             {
-                specs.Gateway = "Нет данных";
+                specs.Gateway = "Không có dữ liệu";
             }
 
             this._cachedSpecs = specs;
@@ -447,7 +447,7 @@ namespace WinTweaker.Engine
                 }
             }
             catch { }
-            return "Нет данных";
+            return "Không có dữ liệu";
         }
 
         public SystemMetrics CollectInstantStartupSnapshot(string customPingHost = null)
@@ -475,7 +475,7 @@ namespace WinTweaker.Engine
             if (baseMhz > 0)
             {
                 m.CpuClockGhz = baseMhz / 1000.0;
-                m.CpuClockDisplay = string.Format("{0:F2} ГГц", m.CpuClockGhz);
+                m.CpuClockDisplay = string.Format("{0:F2} GHz", m.CpuClockGhz);
             }
             this.PopulateMemoryMetrics(m);
             this.TriggerBackgroundPingIfDue(customPingHost);
@@ -538,15 +538,15 @@ namespace WinTweaker.Engine
                     List<string> detailParts = new List<string>();
                     if (gpuSnap.CoreClockMhz > 0 && gpuSnap.MemClockMhz > 0)
                     {
-                        detailParts.Add(string.Format("{0}/{1} МГц", gpuSnap.CoreClockMhz, gpuSnap.MemClockMhz));
+                        detailParts.Add(string.Format("{0}/{1} MHz", gpuSnap.CoreClockMhz, gpuSnap.MemClockMhz));
                     }
                     if (gpuSnap.PowerWatts > 0.5)
                     {
-                        detailParts.Add(string.Format("{0:F0} Вт", gpuSnap.PowerWatts));
+                        detailParts.Add(string.Format("{0:F0} W", gpuSnap.PowerWatts));
                     }
                     if (gpuSnap.VramTotalGb > 0.5)
                     {
-                        detailParts.Add(string.Format("{0:F1}/{1:F0} ГБ", gpuSnap.VramUsedGb, gpuSnap.VramTotalGb));
+                        detailParts.Add(string.Format("{0:F1}/{1:F0} GB", gpuSnap.VramUsedGb, gpuSnap.VramTotalGb));
                     }
                     m.GpuDetailDisplay = detailParts.Count > 0 ? string.Join(" • ", detailParts.ToArray()) : "NVIDIA NVML";
                 }
@@ -561,17 +561,17 @@ namespace WinTweaker.Engine
                     }
                     else
                     {
-                        m.TempDisplay = "Нет данных";
-                        m.TempStatus = "GPU не обнаружена";
+                        m.TempDisplay = "Không có dữ liệu";
+                        m.TempStatus = "Không tìm thấy GPU";
                         m.GpuDetailDisplay = tempRes.ErrorMessage;
                     }
                 }
             }
             catch
             {
-                m.TempDisplay = "Нет данных";
-                m.TempStatus = "Датчик недоступен";
-                m.GpuDetailDisplay = "Нет данных NVML";
+                m.TempDisplay = "Không có dữ liệu";
+                m.TempStatus = "Cảm biến không khả dụng";
+                m.GpuDetailDisplay = "Không có dữ liệu NVML";
             }
         }
 
@@ -581,7 +581,7 @@ namespace WinTweaker.Engine
             {
                 TimeSpan up = TimeSpan.FromMilliseconds(GetTickCount64());
                 m.UptimeDisplay = up.Days > 0
-                    ? string.Format("{0}д {1:D2}:{2:D2}:{3:D2}", up.Days, up.Hours, up.Minutes, up.Seconds)
+                    ? string.Format("{0} ngày {1:D2}:{2:D2}:{3:D2}", up.Days, up.Hours, up.Minutes, up.Seconds)
                     : string.Format("{0:D2}:{1:D2}:{2:D2}", up.Hours, up.Minutes, up.Seconds);
             }
             catch { }
@@ -686,7 +686,7 @@ namespace WinTweaker.Engine
                 double effMhz = baseMhz * (perfPct / 100.0);
                 m.CpuPerfPercent = perfPct;
                 m.CpuClockGhz = effMhz / 1000.0;
-                m.CpuClockDisplay = string.Format("{0:F2} ГГц", m.CpuClockGhz);
+                m.CpuClockDisplay = string.Format("{0:F2} GHz", m.CpuClockGhz);
             }
 
             // 2. Память через GlobalMemoryStatusEx
@@ -792,10 +792,10 @@ namespace WinTweaker.Engine
 
         private void TriggerBackgroundPingIfDue(string customPingHost)
         {
-            if (string.Equals(customPingHost, "Нет данных", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(customPingHost, "Không có dữ liệu", StringComparison.OrdinalIgnoreCase))
             {
                 Interlocked.Exchange(ref this._cachedPingMs, -1);
-                this._cachedPingDisplay = "Нет данных";
+                this._cachedPingDisplay = "Không có dữ liệu";
                 return;
             }
             if ((DateTime.UtcNow - this._pingCacheUtc).TotalSeconds < 2.5) return;
@@ -819,7 +819,7 @@ namespace WinTweaker.Engine
                         isAutoGateway = true;
                     }
 
-                    if (!string.IsNullOrEmpty(hostToPing) && hostToPing != "Нет данных")
+                    if (!string.IsNullOrEmpty(hostToPing) && hostToPing != "Không có dữ liệu")
                     {
                         using (Ping pinger = new Ping())
                         {
@@ -833,25 +833,25 @@ namespace WinTweaker.Engine
                             if (reply != null && reply.Status == IPStatus.Success)
                             {
                                 Interlocked.Exchange(ref this._cachedPingMs, reply.RoundtripTime);
-                                this._cachedPingDisplay = reply.RoundtripTime == 0 ? "< 1 мс" : string.Format("{0} мс", reply.RoundtripTime);
+                                this._cachedPingDisplay = reply.RoundtripTime == 0 ? "< 1 ms" : string.Format("{0} ms", reply.RoundtripTime);
                             }
                             else
                             {
                                 Interlocked.Exchange(ref this._cachedPingMs, -1);
-                                this._cachedPingDisplay = "Нет ответа";
+                                this._cachedPingDisplay = "Không phản hồi";
                             }
                         }
                     }
                     else
                     {
                         Interlocked.Exchange(ref this._cachedPingMs, -1);
-                        this._cachedPingDisplay = "Нет данных";
+                        this._cachedPingDisplay = "Không có dữ liệu";
                     }
                 }
                 catch
                 {
                     Interlocked.Exchange(ref this._cachedPingMs, -1);
-                    this._cachedPingDisplay = "Нет данных";
+                    this._cachedPingDisplay = "Không có dữ liệu";
                 }
                 finally
                 {
@@ -1045,14 +1045,14 @@ namespace WinTweaker.Engine
 
         private string QueryDiskActivitySafe(SystemMetrics metrics)
         {
-            if (this._diskCounterFailed) return "Недоступно";
+            if (this._diskCounterFailed) return "Không khả dụng";
             try
             {
                 if (this._diskCounter == null)
                 {
                     this._diskCounter = new PerformanceCounter("PhysicalDisk", "% Disk Time", "_Total", true);
                     this._diskCounter.NextValue();
-                    return "Сбор...";
+                    return "Đang đo...";
                 }
                 double val = Math.Max(0.0, Math.Min(100.0, this._diskCounter.NextValue()));
                 metrics.DiskActivityPercent = val;
@@ -1066,7 +1066,7 @@ namespace WinTweaker.Engine
                     try { this._diskCounter.Dispose(); } catch { }
                     this._diskCounter = null;
                 }
-                return "Недоступно";
+                return "Không khả dụng";
             }
         }
 
@@ -1081,11 +1081,11 @@ namespace WinTweaker.Engine
                     double usedGb = (double)(d.TotalSize - d.TotalFreeSpace) / (1024.0 * 1024.0 * 1024.0);
                     double totalGb = (double)d.TotalSize / (1024.0 * 1024.0 * 1024.0);
                     double pct = usedGb * 100.0 / totalGb;
-                    return string.Format("{0} {1:F0}% ({2:F0}/{3:F0} ГБ)", d.Name.TrimEnd('\\'), pct, usedGb, totalGb);
+                    return string.Format("{0} {1:F0}% ({2:F0}/{3:F0} GB)", d.Name.TrimEnd('\\'), pct, usedGb, totalGb);
                 }
             }
             catch { }
-            return "Нет данных";
+            return "Không có dữ liệu";
         }
 
         private static bool TrySumActiveNetworkBytes(out long totalRx, out long totalTx, out string activeAdapterName)
@@ -1145,7 +1145,7 @@ namespace WinTweaker.Engine
                 string adapterName;
                 if (!TrySumActiveNetworkBytes(out totalRx, out totalTx, out adapterName))
                 {
-                    metrics.NetworkRateDisplay = "Недоступно";
+                    metrics.NetworkRateDisplay = "Không khả dụng";
                     return;
                 }
 
@@ -1178,14 +1178,14 @@ namespace WinTweaker.Engine
             }
             catch
             {
-                metrics.NetworkRateDisplay = "Недоступно";
+                metrics.NetworkRateDisplay = "Không khả dụng";
             }
         }
 
         private static string FormatRate(double kbPerSec)
         {
-            if (kbPerSec >= 1024.0) return string.Format("{0:F1} МБ/с", kbPerSec / 1024.0);
-            return string.Format("{0:F0} КБ/с", kbPerSec);
+            if (kbPerSec >= 1024.0) return string.Format("{0:F1} MB/s", kbPerSec / 1024.0);
+            return string.Format("{0:F0} KB/s", kbPerSec);
         }
 
         public void Dispose()

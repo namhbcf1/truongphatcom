@@ -204,7 +204,7 @@ namespace WinTweaker.Engine
         {
             if (this._isTestMode && StateManager.IsProgramDataPath(this._logFilePath))
             {
-                throw new InvalidOperationException("В тестовом режиме запись в %ProgramData%\\Tweaker запрещена на уровне кода.");
+                throw new InvalidOperationException("Ở chế độ thử nghiệm, không được phép ghi vào %ProgramData%\\Tweaker.");
             }
 
             JournalEntry entry = new JournalEntry();
@@ -308,12 +308,12 @@ namespace WinTweaker.Engine
                 }
 
                 File.WriteAllText(filePath, sb.ToString(), Encoding.Unicode);
-                this.Log("INFO", tweakId, "Резервная копия реестра экспортирована в: " + filePath);
+                this.Log("INFO", tweakId, "Đã xuất bản sao lưu Registry ra: " + filePath);
                 return filePath;
             }
             catch (Exception ex)
             {
-                this.Log("WARN", tweakId, "Ошибка при создании .reg резервной копии: " + ex.Message);
+                this.Log("WARN", tweakId, "Lỗi khi tạo bản sao lưu .reg: " + ex.Message);
                 return null;
             }
         }

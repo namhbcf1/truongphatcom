@@ -5,7 +5,7 @@
     <ProjectGuid>{9D8E7F6A-5B4C-3D2E-1F0A-BCDEFA123456}</ProjectGuid>
     <OutputType>WinExe</OutputType>
     <RootNamespace>Axis</RootNamespace>
-    <AssemblyName>Axis</AssemblyName>
+    <AssemblyName>truongphatcom</AssemblyName>
     <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
     <FrameworkPathOverride>C:\Windows\Microsoft.NET\Framework64\v4.0.30319</FrameworkPathOverride>
     <OutputPath>dist\</OutputPath>
@@ -83,6 +83,9 @@
     <Compile Include="src\Models\TweakStatus.cs" />
     <Compile Include="src\Models\TweakDefinition.cs" />
     <Compile Include="src\Engine\IRegistryStore.cs" />
+    <Compile Include="src\Engine\SafeGuardPolicy.cs" />
+    <Compile Include="src\Engine\SystemHealthService.cs" />
+    <Compile Include="src\Engine\TelemetryService.cs" />
     <Compile Include="src\Engine\StateManager.cs" />
     <Compile Include="src\Engine\JournalManager.cs" />
     <Compile Include="src\Engine\SettingsManager.cs" />

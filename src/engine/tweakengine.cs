@@ -57,6 +57,8 @@ namespace WinTweaker.Engine
             get { return this._isRealMode; }
         }
 
+        public bool EnforceSafeGuard { get; set; }
+
         public RestorePointManager RestorePointManager
         {
             get { return this._restorePointManager; }
@@ -122,6 +124,7 @@ namespace WinTweaker.Engine
             foreach (TweakItem tweak in tweaks)
             {
                 if (!string.Equals(tweak.category, category, StringComparison.OrdinalIgnoreCase)) continue;
+                if (this.EnforceSafeGuard && SafeGuardPolicy.IsProtected(tweak)) continue;
 
                 TweakStatus status = this.CheckStatus(tweak, build);
                 if (IsEligibleForBatchApply(tweak, build, status))
@@ -170,7 +173,7 @@ namespace WinTweaker.Engine
             if (this._restorePointManager != null)
             {
                 result.RestorePointCreated = this._restorePointManager.EnsureRestorePoint(
-                    string.Format("WinTweaker: раздел {0}", categoryName ?? ""),
+                    string.Format("truongphatcom: mục {0}", categoryName ?? ""),
                     this._journalManager,
                     out rpMsg);
                 result.RestorePointMessage = rpMsg;
@@ -212,7 +215,7 @@ namespace WinTweaker.Engine
                         result.ErrorCount++;
                         if (this._journalManager != null)
                         {
-                            this._journalManager.Log("ERROR", tweak.id, "Исключение при пакетном применении: " + ex.Message);
+                            this._journalManager.Log("ERROR", tweak.id, "Ngoại lệ khi áp dụng hàng loạt: " + ex.Message);
                         }
                     }
                 }
@@ -227,7 +230,7 @@ namespace WinTweaker.Engine
             if (this._journalManager != null)
             {
                 this._journalManager.Log("BATCH_APPLY", categoryName ?? "",
-                    string.Format("Раздел '{0}': применено {1}, ошибок {2}, пропущено {3}",
+                    string.Format("Mục '{0}': đã áp dụng {1}, lỗi {2}, bỏ qua {3}",
                         categoryName ?? "", result.AppliedCount, result.ErrorCount, result.SkippedCount));
             }
 
@@ -296,7 +299,7 @@ namespace WinTweaker.Engine
                         result.ErrorCount++;
                         if (this._journalManager != null)
                         {
-                            this._journalManager.Log("ERROR", tweak.id, "Исключение при пакетном откате: " + ex.Message);
+                            this._journalManager.Log("ERROR", tweak.id, "Ngoại lệ khi hoàn tác hàng loạt: " + ex.Message);
                         }
                     }
                 }
@@ -311,7 +314,7 @@ namespace WinTweaker.Engine
             if (this._journalManager != null)
             {
                 this._journalManager.Log("BATCH_REVERT", categoryName ?? "",
-                    string.Format("Раздел '{0}': откачено {1}, ошибок {2}, пропущено {3}",
+                    string.Format("Mục '{0}': đã hoàn tác {1}, lỗi {2}, bỏ qua {3}",
                         categoryName ?? "", result.RevertedCount, result.ErrorCount, result.SkippedCount));
             }
 
@@ -324,8 +327,8 @@ namespace WinTweaker.Engine
             bool isTestMode)
         {
             System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            sb.AppendLine(string.Format("Раздел: {0}", categoryName));
-            sb.AppendLine(string.Format("Число твиков для применения: {0}", tweaksToApply != null ? tweaksToApply.Count : 0));
+            sb.AppendLine(string.Format("Mục: {0}", categoryName));
+            sb.AppendLine(string.Format("Số tinh chỉnh cần áp dụng: {0}", tweaksToApply != null ? tweaksToApply.Count : 0));
 
             int needsReviewCount = 0;
             if (tweaksToApply != null)
@@ -335,9 +338,9 @@ namespace WinTweaker.Engine
                     if (tweaksToApply[i].needs_review) needsReviewCount++;
                 }
             }
-            sb.AppendLine(string.Format("Требуют проверки: {0}", needsReviewCount));
+            sb.AppendLine(string.Format("Cần kiểm tra: {0}", needsReviewCount));
             sb.AppendLine();
-            sb.AppendLine("Первые твики к применению:");
+            sb.AppendLine("Các tinh chỉnh đầu tiên sẽ áp dụng:");
 
             if (tweaksToApply != null)
             {
@@ -349,17 +352,17 @@ namespace WinTweaker.Engine
                 }
                 if (tweaksToApply.Count > 10)
                 {
-                    sb.AppendLine(string.Format("... и ещё {0} твиков", tweaksToApply.Count - 10));
+                    sb.AppendLine(string.Format("... và thêm {0} tinh chỉnh khác", tweaksToApply.Count - 10));
                 }
             }
 
             sb.AppendLine();
-            sb.AppendLine("Откат возможен только из сохранённого исходного значения.");
+            sb.AppendLine("Chỉ có thể hoàn tác từ giá trị gốc đã được lưu.");
 
             if (isTestMode)
             {
                 sb.AppendLine();
-                sb.AppendLine("Тестовый режим: реестр не меняется.");
+                sb.AppendLine("Chế độ thử nghiệm: Registry không bị thay đổi.");
             }
 
             return sb.ToString();
@@ -372,19 +375,19 @@ namespace WinTweaker.Engine
             bool isTestMode)
         {
             System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            sb.AppendLine(string.Format("Раздел: {0}", categoryName));
-            sb.AppendLine(string.Format("Число твиков для отката (со снимком): {0}", countToRevert));
+            sb.AppendLine(string.Format("Mục: {0}", categoryName));
+            sb.AppendLine(string.Format("Số tinh chỉnh sẽ hoàn tác (có ảnh chụp): {0}", countToRevert));
             if (skippedCount > 0)
             {
-                sb.AppendLine(string.Format("Будет пропущено (без снимка): {0}", skippedCount));
+                sb.AppendLine(string.Format("Sẽ bỏ qua (chưa có ảnh chụp): {0}", skippedCount));
             }
             sb.AppendLine();
-            sb.AppendLine("Откатить указанные твики к сохранённым исходным значениям?");
+            sb.AppendLine("Hoàn tác các tinh chỉnh đã chọn về giá trị gốc đã lưu?");
 
             if (isTestMode)
             {
                 sb.AppendLine();
-                sb.AppendLine("Тестовый режим: реестр не меняется.");
+                sb.AppendLine("Chế độ thử nghiệm: Registry không bị thay đổi.");
             }
 
             return sb.ToString();
@@ -586,6 +589,16 @@ namespace WinTweaker.Engine
         {
             if (tweak == null || tweak.registry == null) return false;
 
+            string guardReason;
+            if (this.EnforceSafeGuard && SafeGuardPolicy.IsProtected(tweak, out guardReason))
+            {
+                if (this._journalManager != null)
+                {
+                    this._journalManager.Log("SAFE_GUARD", tweak.id, string.Format("Chặn áp dụng '{0}': {1}", tweak.name_ru ?? tweak.id, guardReason));
+                }
+                return false;
+            }
+
             try
             {
                 if (SpecialTweakExecutor.IsCustomRealExecutorTweak(tweak) &&
@@ -615,7 +628,7 @@ namespace WinTweaker.Engine
                     List<string> targets = SpecialTweakExecutor.ResolveTargetPaths(tweak, action, this._isRealMode);
                     if (targets.Count == 0)
                     {
-                        this._journalManager.Log("WARN", tweak.id, "Целевое устройство/ветка реестра не найдены в системе.");
+                        this._journalManager.Log("WARN", tweak.id, "Không tìm thấy thiết bị/nhánh Registry mục tiêu trong hệ thống.");
                         return false;
                     }
                     for (int p = 0; p < targets.Count; p++)
@@ -711,13 +724,13 @@ namespace WinTweaker.Engine
                     SteamConfigHelper.SetSteamAutoRunDisabled(true);
                 }
 
-                string modeStr = this._isRealMode ? "РЕАЛЬНЫЙ РЕЖИМ" : "ТЕСТОВЫЙ РЕЖИМ (оверлей)";
-                this._journalManager.Log("APPLY", tweak.id, string.Format("Твик '{0}' успешно применён ({1})", tweak.name_ru, modeStr));
+                string modeStr = this._isRealMode ? "CHẾ ĐỘ THỰC TẾ" : "CHẾ ĐỘ THỬ NGHIỆM (overlay)";
+                this._journalManager.Log("APPLY", tweak.id, string.Format("Đã áp dụng '{0}' ({1})", tweak.name_ru, modeStr));
                 return true;
             }
             catch (Exception ex)
             {
-                this._journalManager.Log("ERROR", tweak.id, "Ошибка применения: " + ex.Message);
+                this._journalManager.Log("ERROR", tweak.id, "Lỗi áp dụng: " + ex.Message);
                 return false;
             }
         }
@@ -799,7 +812,7 @@ namespace WinTweaker.Engine
                     {
                         if (mode == "snapshot" && (action.revert == null || action.revert.value == null))
                         {
-                            this._journalManager.Log("WARN", tweak.id, "Снимок исходного значения отсутствует — откат этого параметра пропущен.");
+                            this._journalManager.Log("WARN", tweak.id, "Chưa có ảnh chụp giá trị gốc — bỏ qua hoàn tác tham số này.");
                             continue;
                         }
                         for (int p = 0; p < targets.Count; p++)
@@ -855,17 +868,17 @@ namespace WinTweaker.Engine
 
                 if (revertedCount == 0 && tweak.registry.Count > 0)
                 {
-                    this._journalManager.Log("WARN", tweak.id, "Нечего откатывать: снимок отсутствует и нет безопасного значения по умолчанию.");
+                    this._journalManager.Log("WARN", tweak.id, "Không có gì để hoàn tác: chưa có ảnh chụp và không có giá trị mặc định an toàn.");
                     return false;
                 }
 
-                string modeStr = this._isRealMode ? "РЕАЛЬНЫЙ РЕЖИМ" : "ТЕСТОВЫЙ РЕЖИМ (оверлей)";
-                this._journalManager.Log("REVERT", tweak.id, string.Format("Твик '{0}' возвращён в исходное состояние ({1})", tweak.name_ru, modeStr));
+                string modeStr = this._isRealMode ? "CHẾ ĐỘ THỰC TẾ" : "CHẾ ĐỘ THỬ NGHIỆM (overlay)";
+                this._journalManager.Log("REVERT", tweak.id, string.Format("Đã hoàn tác '{0}' về trạng thái gốc ({1})", tweak.name_ru, modeStr));
                 return true;
             }
             catch (Exception ex)
             {
-                this._journalManager.Log("ERROR", tweak.id, "Ошибка отката: " + ex.Message);
+                this._journalManager.Log("ERROR", tweak.id, "Lỗi hoàn tác: " + ex.Message);
                 return false;
             }
         }

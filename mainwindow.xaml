@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="AXIS — Центр диагностики и оптимизации Windows 10/11 (2026)"
+        Title="truongphatcom — Trung tâm chẩn đoán và tối ưu Windows 10/11 (2026)"
         Height="840"
         Width="1200"
         MinWidth="1000"
@@ -55,7 +55,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- AXIS Cobalt Vector Logo Badge -->
+                        <!-- truongphatcom Cobalt Vector Logo Badge -->
                         <Border Grid.Column="0"
                                 Width="36"
                                 Height="36"
@@ -77,7 +77,8 @@
                             </Border.BorderBrush>
                             <Viewbox Width="22" Height="22" Stretch="Uniform">
                                 <Canvas Width="64" Height="64">
-                                    <Polygon Points="10,14 21,14 33,44 27,54">
+                                    <!-- Geometric Shield + TP Monogram for truongphatcom -->
+                                    <Polygon Points="8,14 34,14 30,22 23,22 23,50 15,50 15,22 8,22">
                                         <Polygon.Fill>
                                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                                 <GradientStop Color="#93C5FD" Offset="0" />
@@ -85,22 +86,14 @@
                                             </LinearGradientBrush>
                                         </Polygon.Fill>
                                     </Polygon>
-                                    <Polygon Points="27,54 35,54 55,12 43,12">
-                                        <Polygon.Fill>
+                                    <Path Data="M35,14 L50,14 C56,14 59,18 59,24 C59,30 56,34 50,34 L43,34 L43,50 L35,50 Z M43,21 L43,27 L49,27 C51,27 52,26 52,24 C52,22 51,21 49,21 Z">
+                                        <Path.Fill>
                                             <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
                                                 <GradientStop Color="#3B82F6" Offset="0" />
                                                 <GradientStop Color="#38BDF8" Offset="1" />
                                             </LinearGradientBrush>
-                                        </Polygon.Fill>
-                                    </Polygon>
-                                    <Polygon Points="32,12 37,20 32,28 27,20">
-                                        <Polygon.Fill>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                <GradientStop Color="#FFFFFF" Offset="0" />
-                                                <GradientStop Color="#7DD3FC" Offset="1" />
-                                            </LinearGradientBrush>
-                                        </Polygon.Fill>
-                                    </Polygon>
+                                        </Path.Fill>
+                                    </Path>
                                 </Canvas>
                             </Viewbox>
                         </Border>
@@ -111,9 +104,9 @@
                                     VerticalAlignment="Center"
                                     Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVis}}">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="AXIS"
+                                <TextBlock Text="truongphatcom"
                                            FontFamily="{StaticResource FontDisplay}"
-                                           FontSize="16"
+                                           FontSize="14.5"
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource TextPrimary}"
                                            VerticalAlignment="Center" />
@@ -131,7 +124,7 @@
                                                Foreground="{DynamicResource AccentBrush}" />
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="Windows Engine"
+                            <TextBlock Text="Gaming Engine"
                                        FontSize="10.5"
                                        Foreground="{DynamicResource TextSecondary}" />
                         </StackPanel>
@@ -243,7 +236,7 @@
                                                             VerticalAlignment="Center"
                                                             Margin="0,0,4,0"
                                                             Visibility="{Binding IsTweaksItem, Converter={StaticResource BoolToVis}}"
-                                                            ToolTip="Свернуть/развернуть категории">
+                                                            ToolTip="Thu gọn/mở rộng danh mục">
                                                         <TextBlock Text="{Binding DataContext.TweaksChevronGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                                                    FontSize="9"
@@ -473,7 +466,7 @@
                                        Margin="0,0,8,0" />
                             <!-- Watermark / Placeholder -->
                             <TextBlock Grid.Column="1"
-                                       Text="Поиск твиков"
+                                       Text="Tìm kiếm tinh chỉnh"
                                        FontSize="12"
                                        Foreground="{DynamicResource TextSecondary}"
                                        VerticalAlignment="Center"
@@ -527,7 +520,7 @@
                                     Background="Transparent"
                                     BorderThickness="0"
                                     VerticalAlignment="Center"
-                                    ToolTip="Очистить поиск"
+                                    ToolTip="Xóa tìm kiếm"
                                     Visibility="{Binding HasSearchQuery, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="&#xE711;"
                                            FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
@@ -587,7 +580,7 @@
                                         <RowDefinition Height="16" />
                                     </Grid.RowDefinitions>
                                     <Grid Grid.Row="0">
-                                        <TextBlock Text="ПРОЦЕССОР (ЦП)" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="BỘ XỬ LÝ (CPU)" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                         <Border Width="20" Height="20" CornerRadius="6" Background="{DynamicResource AccentFill}" HorizontalAlignment="Right" VerticalAlignment="Center">
                                             <TextBlock Text="&#xE950;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10.5" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
@@ -609,7 +602,7 @@
                                         <RowDefinition Height="16" />
                                     </Grid.RowDefinitions>
                                     <Grid Grid.Row="0">
-                                        <TextBlock Text="ВИДЕОКАРТА (GPU)" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="CARD ĐỒ HỌA (GPU)" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                         <Border Height="20" CornerRadius="6" Background="{DynamicResource WarningFill}" Padding="7,0" HorizontalAlignment="Right" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding GpuLoadDisplay}" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
                                         </Border>
@@ -631,7 +624,7 @@
                                         <RowDefinition Height="16" />
                                     </Grid.RowDefinitions>
                                     <Grid Grid.Row="0">
-                                        <TextBlock Text="ПАМЯТЬ (ОЗУ)" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="BỘ NHỚ (RAM)" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                         <Border Height="20" CornerRadius="6" Background="{DynamicResource SuccessFill}" Padding="7,0" HorizontalAlignment="Right" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding RamPercentBadge}" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
                                         </Border>
@@ -653,7 +646,7 @@
                                         <RowDefinition Height="16" />
                                     </Grid.RowDefinitions>
                                     <Grid Grid.Row="0">
-                                        <TextBlock Text="АКТИВНЫЕ ТВИКИ" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="TINH CHỈNH ĐANG BẬT" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                         <Border Height="20" CornerRadius="6" Background="{DynamicResource CyanFill}" Padding="7,0" HorizontalAlignment="Right" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding OptimizationPercentText}" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource CyanAccentBrush}" VerticalAlignment="Center" />
                                         </Border>
@@ -684,14 +677,14 @@
                                     </Grid.RowDefinitions>
 
                                     <Grid Grid.Row="0" Margin="0,0,0,8">
-                                        <TextBlock Text="НАГРУЗКА (60 СЕК)" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="MỨC TẢI (60 GIÂY)" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                         <Button HorizontalAlignment="Right"
                                                 Command="{Binding ToggleChartScaleCommand}"
                                                 Style="{StaticResource FluentButtonStyle}"
                                                 Padding="7,2"
                                                 FontFamily="{StaticResource FontMono}"
                                                 FontSize="9.5"
-                                                ToolTip="Переключить авто-масштаб (АВТО) и фиксированную шкалу 0–100%">
+                                                ToolTip="Chuyển đổi tự động tỷ lệ (TỰ ĐỘNG) và thang cố định 0–100%">
                                             <TextBlock Text="{Binding ChartScaleButtonText}" />
                                         </Button>
                                     </Grid>
@@ -768,29 +761,29 @@
                                             <Grid Margin="23,0,8,4" VerticalAlignment="Bottom" IsHitTestVisible="False">
                                                 <TextBlock Text="{Binding ChartTimeStartLabel}" FontFamily="{StaticResource FontMono}" FontSize="8.8" Foreground="{DynamicResource TextSecondary}" Opacity="0.75" HorizontalAlignment="Left" />
                                                 <TextBlock Text="{Binding ChartTimeMidLabel}" FontFamily="{StaticResource FontMono}" FontSize="8.8" Foreground="{DynamicResource TextSecondary}" Opacity="0.65" HorizontalAlignment="Center" Margin="11,0,0,0" />
-                                                <TextBlock Text="Сейчас" FontFamily="{StaticResource FontMono}" FontSize="8.8" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Opacity="0.9" HorizontalAlignment="Right" />
+                                                <TextBlock Text="Hiện tại" FontFamily="{StaticResource FontMono}" FontSize="8.8" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Opacity="0.9" HorizontalAlignment="Right" />
                                             </Grid>
 
                                             <Border Visibility="{Binding IsCollectingData, Converter={StaticResource BoolToVis}}"
                                                     HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="&#xE895;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="Сбор реальных метрик..." FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Đang thu thập dữ liệu thực tế..." FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Border>
                                         </Grid>
                                     </Border>
 
-                                    <!-- Centered Clean Unified Russian Legend -->
+                                    <!-- Centered Clean Unified Legend -->
                                     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,7,0,0">
                                         <Rectangle Width="9" Height="9" Fill="{DynamicResource AccentBrush}" RadiusX="2" RadiusY="2" VerticalAlignment="Center" Margin="0,0,5,0" />
-                                        <TextBlock Text="ЦП" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,0,18,0" />
+                                        <TextBlock Text="CPU" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,0,18,0" />
 
                                         <Rectangle Width="9" Height="9" Fill="{DynamicResource SuccessBrush}" RadiusX="2" RadiusY="2" VerticalAlignment="Center" Margin="0,0,5,0" />
-                                        <TextBlock Text="ОЗУ" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,0,18,0" />
+                                        <TextBlock Text="RAM" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,0,18,0" />
 
                                         <Rectangle Width="9" Height="9" Fill="{DynamicResource WarningBrush}" RadiusX="2" RadiusY="2" VerticalAlignment="Center" Margin="0,0,5,0" />
-                                        <TextBlock Text="Видеокарта" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                                        <TextBlock Text="GPU" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -799,17 +792,17 @@
                             <Border Grid.Column="1" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Padding="14,11" Margin="6,0,0,0" VerticalAlignment="Stretch">
                                 <StackPanel>
                                     <Grid Margin="0,0,0,8">
-                                        <TextBlock Text="СИСТЕМА" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="HỆ THỐNG" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding CopySpecsFeedback}" FontSize="10.5" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                             <Button Style="{StaticResource FluentButtonStyle}"
                                                     Command="{Binding CopySpecsCommand}"
                                                     Padding="7,2"
                                                     FontSize="10.5"
-                                                    ToolTip="Скопировать полную конфигурацию ПК в буфер обмена">
+                                                    ToolTip="Sao chép toàn bộ cấu hình PC vào khay nhớ tạm">
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="&#xE8C8;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" VerticalAlignment="Center" Margin="0,0,4,0" />
-                                                    <TextBlock Text="Копировать" VerticalAlignment="Center" />
+                                                    <TextBlock Text="Sao chép" VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </Button>
                                         </StackPanel>
@@ -817,27 +810,27 @@
 
                                     <StackPanel>
                                         <Grid Margin="0,2">
-                                            <TextBlock Text="Процессор" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                            <TextBlock Text="Vi xử lý" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding CpuSpec}" ToolTip="{Binding CpuSpec}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" MaxWidth="240" />
                                         </Grid>
                                         <Grid Margin="0,2">
-                                            <TextBlock Text="Плата" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                            <TextBlock Text="Bo mạch chủ" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding MotherboardSpec}" ToolTip="{Binding MotherboardSpec}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" MaxWidth="240" />
                                         </Grid>
                                         <Grid Margin="0,2">
-                                            <TextBlock Text="Видеокарта" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                            <TextBlock Text="Card đồ họa" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding GpuSpec}" ToolTip="{Binding GpuSpec}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" MaxWidth="240" />
                                         </Grid>
                                         <Grid Margin="0,2">
-                                            <TextBlock Text="Память" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                            <TextBlock Text="Bộ nhớ RAM" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding RamSpec}" ToolTip="{Binding RamSpec}" FontFamily="{StaticResource FontMono}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" />
                                         </Grid>
                                         <Grid Margin="0,2">
-                                            <TextBlock Text="Диски" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                            <TextBlock Text="Ổ cứng" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding DisksSpec}" ToolTip="{Binding DisksSpec}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" MaxWidth="240" />
                                         </Grid>
                                         <Grid Margin="0,2">
-                                            <TextBlock Text="ОС" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                            <TextBlock Text="Hệ điều hành" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding OsSpec}" ToolTip="{Binding OsSpec}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" MaxWidth="240" />
                                         </Grid>
                                     </StackPanel>
@@ -861,7 +854,7 @@
                                         <RowDefinition Height="24" />
                                         <RowDefinition Height="15" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="ДИСКИ (АКТИВНОСТЬ I/O)" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="0" Text="Ổ CỨNG (HOẠT ĐỘNG I/O)" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                     <TextBlock Grid.Row="1" Text="{Binding DiskActivityDisplay}" FontFamily="{StaticResource FontDisplay}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
                                     <TextBlock Grid.Row="2" Text="{Binding DiskSpaceDisplay}" ToolTip="{Binding DiskSpaceDisplay}" FontSize="10" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                 </Grid>
@@ -874,7 +867,7 @@
                                         <RowDefinition Height="24" />
                                         <RowDefinition Height="15" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="СЕТЬ RX / TX" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="0" Text="MẠNG RX / TX" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                     <TextBlock Grid.Row="1" Text="{Binding NetworkRateDisplay}" FontFamily="{StaticResource FontDisplay}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Grid.Row="2" Text="{Binding NetworkDetailDisplay}" ToolTip="{Binding NetworkDetailDisplay}" FontSize="10" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                 </Grid>
@@ -887,7 +880,7 @@
                                         <RowDefinition Height="24" />
                                         <RowDefinition Height="15" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="ЗАДЕРЖКА ПИНГА" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="0" Text="ĐỘ TRỄ PING" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                     <Grid Grid.Row="1">
                                         <TextBlock Text="{Binding PingDisplay}" FontFamily="{StaticResource FontDisplay}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
                                         <Polyline Points="{Binding PingSparkline}" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1.6" HorizontalAlignment="Right" VerticalAlignment="Center" Width="70" Height="18" />
@@ -903,9 +896,9 @@
                                         <RowDefinition Height="24" />
                                         <RowDefinition Height="15" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="АПТАЙМ / ПРОЦЕССЫ" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="0" Text="UPTIME / TIẾN TRÌNH" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                     <TextBlock Grid.Row="1" Text="{Binding UptimeDisplay}" FontFamily="{StaticResource FontDisplay}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Row="2" Text="{Binding ProcessCountDisplay, StringFormat='Процессов: {0}'}" FontSize="10" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="2" Text="{Binding ProcessCountDisplay, StringFormat='Tiến trình: {0}'}" FontSize="10" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
                         </Grid>
@@ -928,7 +921,7 @@
                                     </Grid.RowDefinitions>
                                     <TextBlock Grid.Row="0" Text="GPU HAGS (WDDM 2.9)" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                     <TextBlock Grid.Row="1" Text="{Binding HagsStatusText}" FontFamily="{StaticResource FontDisplay}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource CyanAccentBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Row="2" Text="Аппаратное планирование" FontSize="10" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="2" Text="Lập lịch GPU phần cứng" FontSize="10" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
 
@@ -941,7 +934,7 @@
                                     </Grid.RowDefinitions>
                                     <TextBlock Grid.Row="0" Text="FLIP QUEUE (WDDM 3.0)" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                     <TextBlock Grid.Row="1" Text="{Binding FlipQueueStatusText}" FontFamily="{StaticResource FontDisplay}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Row="2" Text="Аппаратная очередь кадров" FontSize="10" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="2" Text="Hàng đợi khung hình phần cứng" FontSize="10" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
 
@@ -952,7 +945,7 @@
                                         <RowDefinition Height="22" />
                                         <RowDefinition Height="15" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="MMCSS • ПЛАНИРОВЩИК" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="0" Text="MMCSS • BỘ LẬP LỊCH" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                     <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding MmcssRespText}" FontFamily="{StaticResource FontDisplay}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
                                         <TextBlock Text=" • " FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
@@ -971,12 +964,12 @@
                                     </Grid.RowDefinitions>
                                     <TextBlock Grid.Row="0" Text="GAME MODE (WNF)" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                     <TextBlock Grid.Row="1" Text="{Binding GameModeShortStatus}" ToolTip="{Binding GameModeStatusSummary}" FontFamily="{StaticResource FontDisplay}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Row="2" Text="{Binding GameModePowerProfileDisplay, StringFormat='Профиль WNF: {0}'}" FontSize="10" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="2" Text="{Binding GameModePowerProfileDisplay, StringFormat='Cấu hình WNF: {0}'}" FontSize="10" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
                         </Grid>
 
-                        <!-- 2.3 Row of Status Pills: СОСТОЯНИЕ -->
+                        <!-- 2.3 Row of Status Pills -->
                         <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Padding="14,8" Margin="0,0,0,10">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -986,33 +979,33 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Pill 1: Защита системы -->
+                                <!-- Pill 1: Bảo vệ hệ thống -->
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="Защита системы:" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,6,0" />
+                                    <TextBlock Text="Bảo vệ hệ thống:" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,6,0" />
                                     <Border CornerRadius="8" Background="{DynamicResource BadgeBg}" Padding="6,2">
                                         <TextBlock Text="{Binding SystemRestoreStatus}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding SystemRestoreStatusBrush}" />
                                     </Border>
                                 </StackPanel>
 
-                                <!-- Pill 2: Точка восстановления -->
+                                <!-- Pill 2: Điểm khôi phục -->
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="Точка восстановления:" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,6,0" />
+                                    <TextBlock Text="Điểm khôi phục:" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,6,0" />
                                     <Border CornerRadius="8" Background="{DynamicResource BadgeBg}" Padding="6,2">
                                         <TextBlock Text="{Binding LastRestorePointDisplay}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" />
                                     </Border>
                                 </StackPanel>
 
-                                <!-- Pill 3: Режим -->
+                                <!-- Pill 3: Chế độ -->
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="Режим:" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,6,0" />
+                                    <TextBlock Text="Chế độ:" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,6,0" />
                                     <Border CornerRadius="8" Background="{DynamicResource BadgeBg}" Padding="6,2">
                                         <TextBlock Text="{Binding EngineModeDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
                                     </Border>
                                 </StackPanel>
 
-                                <!-- Pill 4: Журнал -->
+                                <!-- Pill 4: Nhật ký -->
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock Text="Журнал:" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,6,0" />
+                                    <TextBlock Text="Nhật ký:" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,6,0" />
                                     <Border CornerRadius="8" Background="{DynamicResource BadgeBg}" Padding="6,2">
                                         <TextBlock Text="{Binding JournalCountDisplay}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" />
                                     </Border>
@@ -1020,18 +1013,83 @@
                             </Grid>
                         </Border>
 
-                        <!-- 2.4 Bottom Two Cards: Последние действия & Требуют внимания -->
+                        <!-- 2.3b Live Anti-Cheat & Windows Health Check -->
+                        <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,10">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="KIỂM TRA SỨC KHỎE ANTI-CHEAT &amp; WINDOWS" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <Border CornerRadius="6" Background="{DynamicResource SuccessFill}" BorderBrush="{DynamicResource SuccessBorder}" BorderThickness="1" Padding="6,2" Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding HealthSummaryText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
+                                        </Border>
+                                        <TextBlock Text="{Binding HardwareProfileSummary}" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource FluentButtonStyle}" Command="{Binding RefreshHealthCheckCommand}" Content="Kiểm tra lại" Padding="10,4" FontSize="11" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding HealthChecks}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="3" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource SearchBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3" ToolTip="{Binding Detail}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid Grid.Column="0" VerticalAlignment="Center">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
+                                                        <Grid Grid.Row="0">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <Ellipse Grid.Column="0" Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,6,0" Fill="{Binding BadgeColor}" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                        </Grid>
+                                                        <TextBlock Grid.Row="1" Text="{Binding StatusText}" FontSize="11" FontWeight="Medium" Foreground="{Binding BadgeColor}" Margin="14,3,0,0" TextTrimming="CharacterEllipsis" />
+                                                    </Grid>
+                                                    <Button Grid.Column="1"
+                                                            Style="{StaticResource FluentButtonStyle}"
+                                                            Command="{Binding DataContext.ToggleHealthItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}"
+                                                            Content="{Binding ToggleActionText}"
+                                                            Visibility="{Binding CanToggle, Converter={StaticResource BoolToVis}}"
+                                                            Padding="8,3"
+                                                            FontSize="10.5"
+                                                            Margin="6,0,0,0"
+                                                            VerticalAlignment="Center"
+                                                            ToolTip="Bấm để bật lại hoặc tắt trực tiếp dịch vụ/cấu hình này (ghi đè lên thiết lập của ứng dụng khác)" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 2.4 Bottom Two Cards: Hoạt động gần đây & Cần lưu ý -->
                         <Grid Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="1.25*" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <!-- Последние действия -->
+                            <!-- Hoạt động gần đây -->
                             <Border Grid.Column="0" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="0,0,6,0">
                                 <StackPanel>
-                                    <TextBlock Text="ПОСЛЕДНИЕ ДЕЙСТВИЯ" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,10" />
-                                    <TextBlock Text="Действий пока нет" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,4" Visibility="{Binding HasRecentJournalActions, Converter={StaticResource InverseBoolToVis}}" />
+                                    <TextBlock Text="HOẠT ĐỘNG GẦN ĐÂY" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,10" />
+                                    <TextBlock Text="Chưa có thao tác nào" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,4" Visibility="{Binding HasRecentJournalActions, Converter={StaticResource InverseBoolToVis}}" />
                                     <ItemsControl ItemsSource="{Binding RecentJournalEntries}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
@@ -1053,15 +1111,15 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- Требуют внимания и диагностика рекомендаций -->
+                            <!-- Chẩn đoán và khuyến nghị -->
                             <Border Grid.Column="1" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="6,0,0,0">
                                 <StackPanel>
-                                    <TextBlock Text="ДИАГНОСТИКА И РЕКОМЕНДАЦИИ" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,8" />
+                                    <TextBlock Text="CHẨN ĐOÁN VÀ KHUYẾN NGHỊ" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,8" />
                                     <TextBlock Text="{Binding LastDiagnosticSummary}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" Margin="0,2,0,6" />
                                     <TextBlock Text="{Binding AttentionSummary}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12" />
                                     <StackPanel Orientation="Horizontal">
-                                        <Button Style="{StaticResource AccentButtonStyle}" Command="{Binding ShowRecommendedCommand}" Content="Открыть рекомендованные" Padding="12,5" FontSize="11.5" Margin="0,0,8,0" />
-                                        <Button Style="{StaticResource FluentButtonStyle}" Command="{Binding NavigateAttentionCommand}" Content="Требуют внимания" Padding="10,5" FontSize="11.5" />
+                                        <Button Style="{StaticResource AccentButtonStyle}" Command="{Binding ShowRecommendedCommand}" Content="Mở mục khuyến nghị" Padding="12,5" FontSize="11.5" Margin="0,0,8,0" />
+                                        <Button Style="{StaticResource FluentButtonStyle}" Command="{Binding NavigateAttentionCommand}" Content="Cần lưu ý" Padding="10,5" FontSize="11.5" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -1092,6 +1150,7 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
                             <!-- Row 0: Segmented Filter (Left) + Batch Selection Helpers & Sort (Right) -->
@@ -1120,6 +1179,9 @@
                                         <RadioButton Content="{Binding SegmentNeedsReviewText}"
                                                      IsChecked="{Binding IsFilterNeedsReview}"
                                                      Style="{StaticResource SegmentRadioButtonStyle}" />
+                                        <RadioButton Content="{Binding SegmentProtectedText}"
+                                                     IsChecked="{Binding IsFilterProtected}"
+                                                     Style="{StaticResource SegmentRadioButtonStyle}" />
                                     </StackPanel>
                                 </Border>
 
@@ -1134,7 +1196,7 @@
                                               VerticalAlignment="Center"
                                               Margin="0,0,10,0" />
 
-                                    <CheckBox Content="Группировать"
+                                    <CheckBox Content="Nhóm theo mục"
                                               IsChecked="{Binding IsGrouped}"
                                               Style="{StaticResource TachyonCheckBoxStyle}"
                                               FontSize="11"
@@ -1160,14 +1222,14 @@
                                                Margin="0,0,10,0" />
                                     <Button Style="{StaticResource FluentButtonStyle}"
                                             Command="{Binding SelectAllVisibleCommand}"
-                                            Content="Выбрать видимые"
+                                            Content="Chọn đang hiển thị"
                                             Padding="8,3"
                                             Height="24"
                                             FontSize="10.5"
                                             Margin="0,0,6,0" />
                                     <Button Style="{StaticResource FluentButtonStyle}"
                                             Command="{Binding ClearSelectionCommand}"
-                                            Content="Снять выбор"
+                                            Content="Bỏ chọn"
                                             Padding="8,3"
                                             Height="24"
                                             FontSize="10.5" />
@@ -1217,7 +1279,7 @@
                                             Padding="9,4"
                                             Height="27"
                                             FontSize="11.5"
-                                            ToolTip="Откатить все применённые твики до сохранённого исходного состояния">
+                                            ToolTip="Hoàn tác toàn bộ tinh chỉnh đã áp dụng về trạng thái ban đầu đã lưu">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE777;"
                                                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
@@ -1230,6 +1292,75 @@
                                     </Button>
                                 </StackPanel>
                             </Grid>
+
+                            <!-- Row 2: Safe Gaming Guard Bar -->
+                            <Border Grid.Row="2"
+                                    Margin="0,8,0,0"
+                                    Padding="10,6"
+                                    CornerRadius="8"
+                                    Background="{DynamicResource SearchBg}"
+                                    BorderBrush="{DynamicResource AccentBorder}"
+                                    BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <CheckBox Grid.Column="0"
+                                              IsChecked="{Binding IsSafeGuardEnabled, Mode=TwoWay}"
+                                              Template="{StaticResource FluentToggleSwitchTemplate}"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,12,0"
+                                              ToolTip="Khóa an toàn Anti-Cheat (Vanguard, Faceit, LoL), Windows Defender, Update, Bluetooth, Store/Xbox, Máy in &amp; System Restore">
+                                        <TextBlock Text="Safe Gaming Mode (Khóa bảo vệ)"
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimary}"
+                                                   Margin="6,0,0,0"
+                                                   VerticalAlignment="Center" />
+                                    </CheckBox>
+
+                                    <CheckBox Grid.Column="1"
+                                              Content="Ẩn mục bị khóa"
+                                              IsChecked="{Binding HideProtectedTweaks, Mode=TwoWay}"
+                                              IsEnabled="{Binding IsSafeGuardEnabled}"
+                                              Style="{StaticResource TachyonCheckBoxStyle}"
+                                              FontSize="11"
+                                              Foreground="{DynamicResource TextSecondary}"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,12,0" />
+
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding SafeGuardSummaryText}"
+                                               FontSize="11"
+                                               FontWeight="Medium"
+                                               Foreground="{DynamicResource SuccessBrush}"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,0,10,0" />
+
+                                    <Button Grid.Column="3"
+                                            Style="{StaticResource AccentButtonStyle}"
+                                            Command="{Binding ApplySafeGamingPresetCommand}"
+                                            Padding="10,4"
+                                            Height="25"
+                                            FontSize="11"
+                                            ToolTip="Áp dụng các tinh chỉnh Gaming/Latency an toàn (tự động loại trừ Anti-Cheat, Defender, Update, Bluetooth, Store/Xbox, Máy in)">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE7FC;"
+                                                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                       FontSize="11"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,5,0" />
+                                            <TextBlock Text="{Binding SafeGamingButtonText}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </Border>
                         </Grid>
                     </Border>
 
@@ -1340,10 +1471,11 @@
                                                 <!-- Batch Selection Checkbox -->
                                                 <CheckBox Grid.Column="0"
                                                           IsChecked="{Binding IsSelectedForBatch, Mode=TwoWay}"
+                                                          IsEnabled="{Binding CanToggle}"
                                                           Style="{StaticResource TachyonCheckBoxStyle}"
                                                           VerticalAlignment="Center"
                                                           Margin="0,0,10,0"
-                                                          ToolTip="Отметить для массового применения" />
+                                                          ToolTip="Đánh dấu để áp dụng hàng loạt" />
 
                                                 <!-- Left: Title, Category & Recommended Badges, and 1-line Description -->
                                                 <StackPanel Grid.Column="1"
@@ -1383,7 +1515,7 @@
                                                                 VerticalAlignment="Center"
                                                                 Margin="0,0,6,0"
                                                                 Visibility="{Binding IsRecommended, Converter={StaticResource BoolToVis}}">
-                                                            <TextBlock Text="Рекомендован"
+                                                            <TextBlock Text="Khuyến nghị"
                                                                        FontSize="9.5"
                                                                        FontWeight="SemiBold"
                                                                        Foreground="{DynamicResource AccentBrush}" />
@@ -1400,6 +1532,22 @@
                                                                        FontSize="9.5"
                                                                        FontWeight="SemiBold"
                                                                        Foreground="{Binding RiskColor}" />
+                                                        </Border>
+
+                                                        <!-- Safe Gaming Guard Protected Badge -->
+                                                        <Border CornerRadius="4"
+                                                                Background="{DynamicResource WarningFill}"
+                                                                BorderBrush="{DynamicResource WarningBorder}"
+                                                                BorderThickness="0.6"
+                                                                Padding="5,1"
+                                                                VerticalAlignment="Center"
+                                                                Margin="0,0,6,0"
+                                                                ToolTip="{Binding SafeGuardReason}"
+                                                                Visibility="{Binding IsProtectedBySafeGuard, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="Bảo vệ"
+                                                                       FontSize="9.5"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource WarningBrush}" />
                                                         </Border>
                                                     </WrapPanel>
 
@@ -1437,7 +1585,8 @@
 
                                                     <Button Style="{StaticResource AccentButtonStyle}"
                                                             Command="{Binding ApplyTweakCommand}"
-                                                            Content="Применить"
+                                                            IsEnabled="{Binding CanToggle}"
+                                                            Content="Áp dụng"
                                                             Padding="9,3"
                                                             Height="24"
                                                             FontSize="10.5"
@@ -1447,7 +1596,7 @@
                                                     <!-- Revert Button (when available) -->
                                                     <Button Style="{StaticResource DangerButtonStyle}"
                                                             Command="{Binding RevertTweakCommand}"
-                                                            Content="Откатить"
+                                                            Content="Hoàn tác"
                                                             IsEnabled="{Binding CanRevert}"
                                                             ToolTip="{Binding RevertToolTip}"
                                                             Padding="8,3"
@@ -1459,7 +1608,7 @@
                                                     <!-- Details Modal Button -->
                                                     <Button Style="{StaticResource FluentButtonStyle}"
                                                             Command="{Binding OpenDetailsCommand}"
-                                                            Content="Подробнее"
+                                                            Content="Chi tiết"
                                                             Padding="8,3"
                                                             Height="24"
                                                             FontSize="10.5"
@@ -1467,6 +1616,7 @@
 
                                                     <!-- Toggle Switch (for persistent configuration tweaks) -->
                                                     <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                                              IsEnabled="{Binding CanToggle}"
                                                               Template="{StaticResource FluentToggleSwitchTemplate}"
                                                               VerticalAlignment="Center"
                                                               Margin="0,0,6,0"
@@ -1481,7 +1631,7 @@
                                                             Background="Transparent"
                                                             BorderThickness="0"
                                                             VerticalAlignment="Center"
-                                                            ToolTip="Развернуть/свернуть подробности">
+                                                            ToolTip="Mở rộng/thu gọn chi tiết">
                                                         <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                                                    FontSize="9.5"
                                                                    Foreground="{DynamicResource TextSecondary}">
@@ -1524,7 +1674,7 @@
                                                                        Foreground="{DynamicResource WarningBrush}"
                                                                        VerticalAlignment="Center"
                                                                        Margin="0,0,6,0" />
-                                                            <TextBlock Text="Внимание: значение параметра в реестре отличается от стандартного шаблона"
+                                                            <TextBlock Text="Lưu ý: giá trị thông số trong Registry khác với mẫu mặc định"
                                                                        FontSize="11"
                                                                        FontWeight="SemiBold"
                                                                        Foreground="{DynamicResource WarningBrush}"
@@ -1556,7 +1706,7 @@
                                                                 Padding="8,6"
                                                                 Margin="0,0,6,0">
                                                             <StackPanel>
-                                                                <TextBlock Text="ТЕКУЩЕЕ В СИСТЕМЕ" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                                                                <TextBlock Text="HIỆN TẠI TRONG HỆ THỐNG" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
                                                                 <TextBlock Text="{Binding LiveSystemValueText}"
                                                                            FontFamily="{StaticResource FontMono}"
                                                                            FontSize="12"
@@ -1579,7 +1729,7 @@
                                                                 Padding="8,6"
                                                                 Margin="0,0,6,0">
                                                             <StackPanel>
-                                                                <TextBlock Text="РЕКОМЕНДУЕМОЕ" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                                                                <TextBlock Text="KHUYẾN NGHỊ" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
                                                                 <TextBlock Text="{Binding RecommendedValueText}"
                                                                            FontFamily="{StaticResource FontMono}"
                                                                            FontSize="12"
@@ -1587,7 +1737,7 @@
                                                                            Foreground="{DynamicResource AccentBrush}"
                                                                            Margin="0,2,0,4" />
                                                                 <Border CornerRadius="4" Background="{DynamicResource BadgeBg}" Padding="5,1" HorizontalAlignment="Left">
-                                                                    <TextBlock Text="Целевое значение" FontSize="9.5" FontWeight="Medium" Foreground="{DynamicResource TextSecondary}" />
+                                                                    <TextBlock Text="Giá trị mục tiêu" FontSize="9.5" FontWeight="Medium" Foreground="{DynamicResource TextSecondary}" />
                                                                 </Border>
                                                             </StackPanel>
                                                         </Border>
@@ -1600,7 +1750,7 @@
                                                                 CornerRadius="6"
                                                                 Padding="8,6">
                                                             <StackPanel>
-                                                                <TextBlock Text="СОВМЕСТИМОСТЬ И ПЕРЕЗАГРУЗКА" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                                                                <TextBlock Text="TƯƠNG THÍCH VÀ KHỞI ĐỘNG LẠI" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
                                                                 <TextBlock Text="{Binding RebootRequirementText}"
                                                                            FontSize="11"
                                                                            FontWeight="SemiBold"
@@ -1623,27 +1773,27 @@
                                                             Margin="0,0,0,10">
                                                         <StackPanel>
                                                             <Grid Margin="0,2">
-                                                                <TextBlock Text="Путь в реестре:" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                                                <TextBlock Text="Đường dẫn Registry:" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
                                                                 <TextBlock Text="{Binding RegistryPath}" FontFamily="{StaticResource FontMono}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" />
                                                             </Grid>
                                                             <Grid Margin="0,2">
-                                                                <TextBlock Text="Имя параметра:" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                                                <TextBlock Text="Tên tham số:" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
                                                                 <TextBlock Text="{Binding RegistryName}" FontFamily="{StaticResource FontMono}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" />
                                                             </Grid>
                                                             <Grid Margin="0,2">
-                                                                <TextBlock Text="Применение:" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                                                <TextBlock Text="Áp dụng:" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
                                                                 <TextBlock Text="{Binding RegistryApplyText}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" />
                                                             </Grid>
                                                             <Grid Margin="0,2">
-                                                                <TextBlock Text="Значение отката:" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                                                <TextBlock Text="Giá trị hoàn tác:" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
                                                                 <TextBlock Text="{Binding RegistryRevertText}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" />
                                                             </Grid>
                                                             <Grid Margin="0,2">
-                                                                <TextBlock Text="Безопасность отката:" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                                                <TextBlock Text="An toàn hoàn tác:" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
                                                                 <TextBlock Text="{Binding RollbackCapabilityText}" FontSize="10.5" FontWeight="Medium" Foreground="#34D399" HorizontalAlignment="Right" />
                                                             </Grid>
                                                             <Grid Margin="0,2">
-                                                                <TextBlock Text="Источник / стандарт:" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                                                <TextBlock Text="Nguồn / chuẩn:" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
                                                                 <TextBlock Text="{Binding SourceLocation}" FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" />
                                                             </Grid>
                                                         </StackPanel>
@@ -1658,7 +1808,7 @@
 
                                                         <!-- Safety Hint -->
                                                         <TextBlock Grid.Column="0"
-                                                                   Text="Перед изменением параметр сохраняется в изолированный снимок state.json."
+                                                                   Text="Trước khi thay đổi, tham số sẽ được sao lưu vào ảnh chụp state.json riêng biệt."
                                                                    FontSize="10.5"
                                                                    Foreground="{DynamicResource TextSecondary}"
                                                                    VerticalAlignment="Center" />
@@ -1669,14 +1819,15 @@
                                                                     Visibility="{Binding IsToggleTweak, Converter={StaticResource BoolToVis}}">
                                                             <Button Style="{StaticResource AccentButtonStyle}"
                                                                     Command="{Binding ApplyTweakCommand}"
-                                                                    Content="Применить"
+                                                                    IsEnabled="{Binding CanToggle}"
+                                                                    Content="Áp dụng"
                                                                     Padding="12,5"
                                                                     Height="28"
                                                                     FontSize="11"
                                                                     Margin="0,0,8,0" />
                                                             <Button Style="{StaticResource DangerButtonStyle}"
                                                                     Command="{Binding RevertTweakCommand}"
-                                                                    Content="Откатить"
+                                                                    Content="Hoàn tác"
                                                                     IsEnabled="{Binding CanRevert}"
                                                                     ToolTip="{Binding RevertToolTip}"
                                                                     Padding="12,5"
@@ -1685,7 +1836,7 @@
                                                                     Margin="0,0,8,0" />
                                                             <Button Style="{StaticResource FluentButtonStyle}"
                                                                     Command="{Binding OpenDetailsCommand}"
-                                                                    Content="Подробнее"
+                                                                    Content="Chi tiết"
                                                                     Padding="12,5"
                                                                     Height="28"
                                                                     FontSize="11" />
@@ -1699,7 +1850,7 @@
                                                                 Height="28"
                                                                 FontSize="11"
                                                                 Visibility="{Binding IsActionTweak, Converter={StaticResource BoolToVis}}"
-                                                                ToolTip="Запустить процедуру очистки">
+                                                                ToolTip="Chạy tác vụ dọn dẹp">
                                                             <StackPanel Orientation="Horizontal">
                                                                 <TextBlock Text="&#xE74D;"
                                                                            FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
@@ -1737,13 +1888,13 @@
                                        Foreground="{DynamicResource TextSecondary}"
                                        HorizontalAlignment="Center"
                                        Margin="0,0,0,12" />
-                            <TextBlock Text="Ничего не найдено"
+                            <TextBlock Text="Không tìm thấy kết quả"
                                        FontSize="15"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextPrimary}"
                                        HorizontalAlignment="Center"
                                        Margin="0,0,0,6" />
-                            <TextBlock Text="По вашему запросу не найдено ни одного твика. Попробуйте изменить формулировку или сбросить фильтры поиска."
+                            <TextBlock Text="Không tìm thấy tinh chỉnh nào phù hợp với từ khóa của bạn. Hãy thử từ khóa khác hoặc đặt lại bộ lọc tìm kiếm."
                                        FontSize="12"
                                        Foreground="{DynamicResource TextSecondary}"
                                        TextAlignment="Center"
@@ -1751,7 +1902,7 @@
                                        Margin="0,0,0,16" />
                             <Button Style="{StaticResource FluentButtonStyle}"
                                     Command="{Binding ClearSearchCommand}"
-                                    Content="Сбросить поиск"
+                                    Content="Đặt lại tìm kiếm"
                                     HorizontalAlignment="Center"
                                     Padding="16,6" />
                         </StackPanel>
@@ -1770,8 +1921,8 @@
 
                     <Border Grid.Row="0" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,10">
                         <Grid>
-                            <TextBlock Text="Журнал операций и аудит реестра" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
-                            <Button Style="{StaticResource FluentButtonStyle}" Command="{Binding ClearJournalCommand}" Content="Очистить журнал" HorizontalAlignment="Right" />
+                            <TextBlock Text="Nhật ký thao tác và kiểm tra Registry" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                            <Button Style="{StaticResource FluentButtonStyle}" Command="{Binding ClearJournalCommand}" Content="Xóa nhật ký" HorizontalAlignment="Right" />
                         </Grid>
                     </Border>
 
@@ -1780,15 +1931,15 @@
                             <DataGrid ItemsSource="{Binding JournalEntries}"
                                       Style="{StaticResource TachyonDataGridStyle}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="ВРЕМЯ" Width="120" Binding="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss.fff}'}" />
-                                    <DataGridTextColumn Header="УРОВЕНЬ" Width="90" Binding="{Binding Level}" />
-                                    <DataGridTextColumn Header="ID ТВИКА" Width="200" Binding="{Binding TweakId}" />
-                                    <DataGridTextColumn Header="СООБЩЕНИЕ" Width="*" Binding="{Binding Message}" />
+                                    <DataGridTextColumn Header="THỜI GIAN" Width="120" Binding="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss.fff}'}" />
+                                    <DataGridTextColumn Header="MỨC ĐỘ" Width="90" Binding="{Binding Level}" />
+                                    <DataGridTextColumn Header="MÃ TINH CHỈNH" Width="200" Binding="{Binding TweakId}" />
+                                    <DataGridTextColumn Header="THÔNG BÁO" Width="*" Binding="{Binding Message}" />
                                 </DataGrid.Columns>
                             </DataGrid>
 
                             <!-- Centered Empty Placeholder -->
-                            <TextBlock Text="Записей пока нет"
+                            <TextBlock Text="Chưa có bản ghi nào"
                                        FontSize="13"
                                        FontWeight="Medium"
                                        Foreground="{DynamicResource TextSecondary}"
@@ -1819,7 +1970,7 @@
                     </Grid.RowDefinitions>
 
                     <Border Grid.Row="0" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,10">
-                        <TextBlock Text="История применённых твиков и снимков состояния" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                        <TextBlock Text="Lịch sử tinh chỉnh đã áp dụng và ảnh chụp trạng thái" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
                     </Border>
 
                     <Border Grid.Row="1" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Padding="14">
@@ -1827,14 +1978,14 @@
                             <DataGrid ItemsSource="{Binding HistoryItems}"
                                       Style="{StaticResource TachyonDataGridStyle}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="ID ТВИКА" Width="260" Binding="{Binding TweakId}" />
-                                    <DataGridTextColumn Header="ДАТА ПРИМЕНЕНИЯ (UTC)" Width="200" Binding="{Binding AppliedAt}" />
-                                    <DataGridTextColumn Header="ДЕТАЛИ СНИМКА" Width="*" Binding="{Binding Details}" />
+                                    <DataGridTextColumn Header="MÃ TINH CHỈNH" Width="260" Binding="{Binding TweakId}" />
+                                    <DataGridTextColumn Header="NGÀY ÁP DỤNG (UTC)" Width="200" Binding="{Binding AppliedAt}" />
+                                    <DataGridTextColumn Header="CHI TIẾT ẢNH CHỤP" Width="*" Binding="{Binding Details}" />
                                 </DataGrid.Columns>
                             </DataGrid>
 
                             <!-- Centered Empty Placeholder -->
-                            <TextBlock Text="Записей пока нет"
+                            <TextBlock Text="Chưa có bản ghi nào"
                                        FontSize="13"
                                        FontWeight="Medium"
                                        Foreground="{DynamicResource TextSecondary}"
@@ -1882,11 +2033,11 @@
                                             <TextBlock Text="&#xE72E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="ЗАЩИТА СИСТЕМЫ И ТОЧКИ ВОССТАНОВЛЕНИЯ" Style="{StaticResource CardHeaderStyle}" />
-                                            <TextBlock Text="Теневое копирование тома (VSS) перед оптимизацией" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                            <TextBlock Text="BẢO VỆ HỆ THỐNG VÀ ĐIỂM KHÔI PHỤC" Style="{StaticResource CardHeaderStyle}" />
+                                            <TextBlock Text="Sao lưu Volume Shadow Copy (VSS) trước khi tối ưu" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
                                         </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="Создайте официальную контрольную точку Windows для гарантированного возврата состояния реестра и системных файлов."
+                                    <TextBlock Text="Tạo điểm khôi phục Windows chính thức để đảm bảo khôi phục an toàn trạng thái Registry và tệp hệ thống."
                                                FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,4,0,10" />
 
                                     <WrapPanel Margin="0,0,0,6">
@@ -1896,17 +2047,17 @@
                                                 Padding="12,6" Height="30" Margin="0,0,8,6">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="&#xE72E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                                <TextBlock Text="Создать точку сейчас" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                <TextBlock Text="Tạo điểm khôi phục ngay" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Button>
                                         <Button Style="{StaticResource FluentButtonStyle}"
                                                 Command="{Binding OpenSystemProtectionCommand}"
-                                                Content="Свойства защиты..."
+                                                Content="Thuộc tính bảo vệ..."
                                                 Padding="10,6" Height="30" Margin="0,0,8,6" />
                                         <Button Style="{StaticResource FluentButtonStyle}"
                                                 Command="{Binding EnableSystemRestoreCommand}"
-                                                Content="Включить на C:\"
-                                                ToolTip="Включить защиту системы на диске C:"
+                                                Content="Bật trên ổ C:\"
+                                                ToolTip="Bật tính năng bảo vệ hệ thống trên ổ C:"
                                                 Padding="10,6" Height="30" Margin="0,0,0,6" />
                                     </WrapPanel>
 
@@ -1932,11 +2083,11 @@
                                             <TextBlock Text="&#xE753;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="#34D399" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="РЕЗЕРВНЫЕ СНИМКИ КОНФИГУРАЦИИ (AXIS)" Style="{StaticResource CardHeaderStyle}" />
-                                            <TextBlock Text="Локальная база исходных параметров реестра" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                            <TextBlock Text="ẢNH CHỤP SAO LƯU CẤU HÌNH (truongphatcom)" Style="{StaticResource CardHeaderStyle}" />
+                                            <TextBlock Text="Cơ sở dữ liệu cục bộ các thông số Registry gốc" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
                                         </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="Перед каждым изменением AXIS сохраняет исходное состояние параметра Windows в изолированный snapshot. Это обеспечивает 100% безопасный и предсказуемый откат."
+                                    <TextBlock Text="Trước mỗi thay đổi, truongphatcom tự động lưu trạng thái gốc của thông số Windows vào snapshot riêng biệt để hoàn tác an toàn 100%."
                                                FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,4,0,8" />
 
                                     <Border Background="{DynamicResource SearchBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,8">
@@ -1951,7 +2102,7 @@
                                             Padding="12,6" Height="30" HorizontalAlignment="Left">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE792;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                            <TextBlock Text="Экспорт копии базы на Рабочий стол" FontSize="11" FontWeight="Medium" VerticalAlignment="Center" />
+                                            <TextBlock Text="Xuất bản sao lưu ra Desktop" FontSize="11" FontWeight="Medium" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>
@@ -1969,11 +2120,11 @@
                                             <TextBlock Text="&#xE9F9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="#38BDF8" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="ДИАГНОСТИЧЕСКИЙ ОТЧЕТ СИСТЕМЫ" Style="{StaticResource CardHeaderStyle}" />
-                                            <TextBlock Text="Структурированная сводка конфигурации ПК" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                            <TextBlock Text="BÁO CÁO CHẨN ĐOÁN HỆ THỐNG" Style="{StaticResource CardHeaderStyle}" />
+                                            <TextBlock Text="Tóm tắt cấu hình phần cứng &amp; phần mềm PC" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
                                         </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="Скопируйте в буфер исчерпывающий технический отчет (версия ОС, сборка, ЦП, видеокарта, ОЗУ, накопители, статус твиков) для техподдержки или аудита."
+                                    <TextBlock Text="Sao chép vào khay nhớ tạm báo cáo kỹ thuật đầy đủ (phiên bản HĐH, bản dựng, CPU, GPU, RAM, ổ cứng, trạng thái tinh chỉnh) để kiểm tra hoặc hỗ trợ."
                                                FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,4,0,8" />
 
                                     <Button Style="{StaticResource FluentButtonStyle}"
@@ -1981,7 +2132,7 @@
                                             Padding="12,6" Height="30" HorizontalAlignment="Left">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE8C8;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                            <TextBlock Text="Скопировать отчет в буфер обмена" FontSize="11" FontWeight="Medium" VerticalAlignment="Center" />
+                                            <TextBlock Text="Sao chép báo cáo vào khay nhớ tạm" FontSize="11" FontWeight="Medium" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>
@@ -2003,33 +2154,33 @@
                                             <TextBlock Text="&#xE756;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource CyanAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="ЧАСТОТА ОПРОСА ТЕЛЕМЕТРИИ (CPU/RAM/PING)" Style="{StaticResource CardHeaderStyle}" />
-                                            <TextBlock Text="Интервал обновления графиков и показателей" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                            <TextBlock Text="TẦN SUẤT CẬP NHẬT THÔNG SỐ (CPU/RAM/PING)" Style="{StaticResource CardHeaderStyle}" />
+                                            <TextBlock Text="Chu kỳ làm mới biểu đồ và chỉ số" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
                                         </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="Для соревновательных игр выберите «Пауза»: фоновый опрос датчиков полностью останавливается (0% CPU overhead)."
+                                    <TextBlock Text="Khi chơi game thi đấu, hãy chọn «Tạm dừng»: việc đọc cảm biến nền sẽ dừng hoàn toàn (0% CPU overhead)."
                                                FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,4,0,8" />
 
                                     <UniformGrid Columns="4" Margin="0,2,0,0">
-                                        <RadioButton Content="Live (0.5с)"
+                                        <RadioButton Content="Live (0.5s)"
                                                      GroupName="PollingIntervalGroup"
                                                      IsChecked="{Binding IsPolling1Sec, Mode=TwoWay}"
                                                      Foreground="{DynamicResource TextPrimary}"
                                                      FontSize="11"
                                                      VerticalAlignment="Center" />
-                                        <RadioButton Content="2 сек"
+                                        <RadioButton Content="2 giây"
                                                      GroupName="PollingIntervalGroup"
                                                      IsChecked="{Binding IsPolling2Sec, Mode=TwoWay}"
                                                      Foreground="{DynamicResource TextPrimary}"
                                                      FontSize="11"
                                                      VerticalAlignment="Center" />
-                                        <RadioButton Content="5 сек"
+                                        <RadioButton Content="5 giây"
                                                      GroupName="PollingIntervalGroup"
                                                      IsChecked="{Binding IsPolling5Sec, Mode=TwoWay}"
                                                      Foreground="{DynamicResource TextPrimary}"
                                                      FontSize="11"
                                                      VerticalAlignment="Center" />
-                                        <RadioButton Content="Пауза"
+                                        <RadioButton Content="Tạm dừng"
                                                      GroupName="PollingIntervalGroup"
                                                      IsChecked="{Binding IsPollingPaused, Mode=TwoWay}"
                                                      Foreground="{DynamicResource AccentBrush}"
@@ -2053,11 +2204,11 @@
                                             <TextBlock Text="&#xE968;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="#22D3EE" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="СЕТЕВАЯ ЗАДЕРЖКА И ПРЕСЕТЫ ПИНГА" Style="{StaticResource CardHeaderStyle}" />
-                                            <TextBlock Text="Мониторинг задержки на экране «Обзор»" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                            <TextBlock Text="ĐỘ TRỄ MẠNG VÀ MẪU PING NHANH" Style="{StaticResource CardHeaderStyle}" />
+                                            <TextBlock Text="Theo dõi độ trễ trên màn hình «Tổng quan»" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
                                         </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="Адрес узла для регулярного измерения сетевого пинга и джиттера. Выберите быстрый пресет или укажите свой хост."
+                                    <TextBlock Text="Địa chỉ máy chủ để đo ping mạng và jitter định kỳ. Chọn mẫu nhanh hoặc nhập máy chủ riêng của bạn."
                                                FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,8" />
 
                                     <!-- Quick Presets -->
@@ -2065,7 +2216,7 @@
                                         <Button Style="{StaticResource FluentButtonStyle}"
                                                 Command="{Binding SetPingPresetCommand}"
                                                 CommandParameter=""
-                                                Content="Шлюз роутера"
+                                                Content="Cổng Router"
                                                 Padding="8,3" Height="24" FontSize="10.5" Margin="0,0,6,4" />
                                         <Button Style="{StaticResource FluentButtonStyle}"
                                                 Command="{Binding SetPingPresetCommand}"
@@ -2079,8 +2230,8 @@
                                                 Padding="8,3" Height="24" FontSize="10.5" Margin="0,0,6,4" />
                                         <Button Style="{StaticResource FluentButtonStyle}"
                                                 Command="{Binding SetPingPresetCommand}"
-                                                CommandParameter="77.88.8.8"
-                                                Content="Яндекс (77.88.8.8)"
+                                                CommandParameter="208.67.222.222"
+                                                Content="OpenDNS (208.67.222.222)"
                                                 Padding="8,3" Height="24" FontSize="10.5" Margin="0,0,0,4" />
                                     </WrapPanel>
 
@@ -2110,7 +2261,7 @@
                                         <Button Grid.Column="1"
                                                 Style="{StaticResource AccentButtonStyle}"
                                                 Command="{Binding SaveSettingsCommand}"
-                                                Content="Сохранить"
+                                                Content="Lưu"
                                                 Margin="6,0,0,0"
                                                 VerticalAlignment="Center"
                                                 Height="30"
@@ -2128,18 +2279,18 @@
                                     CornerRadius="12"
                                     Padding="14,12">
                                 <StackPanel>
-                                    <TextBlock Text="РЕНДЕРИНГ И АРХИТЕКТУРА ДВИЖКА" Style="{StaticResource CardHeaderStyle}" />
-                                    <TextBlock Text="Сглаживание текста интерфейса и режим прямого доступа WinAPI." FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,8" />
+                                    <TextBlock Text="HIỂN THỊ CHỮ VÀ KIẾN TRÚC ENGINE" Style="{StaticResource CardHeaderStyle}" />
+                                    <TextBlock Text="Khử răng cưa chữ giao diện và chế độ truy cập trực tiếp WinAPI." FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,8" />
 
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <RadioButton Content="ClearType (Субпиксельное)"
+                                        <RadioButton Content="ClearType (Điểm ảnh phụ)"
                                                      GroupName="TextRenderingGroup"
                                                      IsChecked="{Binding IsClearTypeRendering, Mode=TwoWay}"
                                                      Foreground="{DynamicResource TextPrimary}"
                                                      FontSize="11"
                                                      Margin="0,0,16,0"
                                                      VerticalAlignment="Center" />
-                                        <RadioButton Content="Grayscale (Градации серого)"
+                                        <RadioButton Content="Grayscale (Thang độ xám)"
                                                      GroupName="TextRenderingGroup"
                                                      IsChecked="{Binding IsGrayscaleRendering, Mode=TwoWay}"
                                                      Foreground="{DynamicResource TextPrimary}"
@@ -2178,7 +2329,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Large Authorial VEKTOR Vector Emblem (64x64) -->
+                                <!-- Large Authorial truongphatcom Vector Emblem (64x64) -->
                                 <Border Grid.Column="0"
                                         Width="64"
                                         Height="64"
@@ -2201,7 +2352,7 @@
                                     </Border.BorderBrush>
                                     <Viewbox Width="40" Height="40" Stretch="Uniform">
                                         <Canvas Width="64" Height="64">
-                                            <Polygon Points="10,14 21,14 33,44 27,54">
+                                            <Polygon Points="8,14 34,14 30,22 23,22 23,50 15,50 15,22 8,22">
                                                 <Polygon.Fill>
                                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                                         <GradientStop Color="#93C5FD" Offset="0" />
@@ -2209,22 +2360,14 @@
                                                     </LinearGradientBrush>
                                                 </Polygon.Fill>
                                             </Polygon>
-                                            <Polygon Points="27,54 35,54 55,12 43,12">
-                                                <Polygon.Fill>
+                                            <Path Data="M35,14 L50,14 C56,14 59,18 59,24 C59,30 56,34 50,34 L43,34 L43,50 L35,50 Z M43,21 L43,27 L49,27 C51,27 52,26 52,24 C52,22 51,21 49,21 Z">
+                                                <Path.Fill>
                                                     <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
                                                         <GradientStop Color="#3B82F6" Offset="0" />
                                                         <GradientStop Color="#38BDF8" Offset="1" />
                                                     </LinearGradientBrush>
-                                                </Polygon.Fill>
-                                            </Polygon>
-                                            <Polygon Points="32,12 37,20 32,28 27,20">
-                                                <Polygon.Fill>
-                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                        <GradientStop Color="#FFFFFF" Offset="0" />
-                                                        <GradientStop Color="#7DD3FC" Offset="1" />
-                                                    </LinearGradientBrush>
-                                                </Polygon.Fill>
-                                            </Polygon>
+                                                </Path.Fill>
+                                            </Path>
                                         </Canvas>
                                     </Viewbox>
                                 </Border>
@@ -2232,7 +2375,7 @@
                                 <!-- Brand Title, Badges & Tagline -->
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
-                                        <TextBlock Text="AXIS"
+                                        <TextBlock Text="truongphatcom"
                                                    FontFamily="{StaticResource FontDisplay}"
                                                    FontSize="24"
                                                    FontWeight="Bold"
@@ -2245,40 +2388,44 @@
                                             <TextBlock Text="{Binding DatabaseStatsDisplay}" FontFamily="{StaticResource FontMono}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Text="Современный нативный оптимизатор ядра, сетевого стека, GPU и приватности Windows 10/11 с мгновенным откатом по снимкам состояния."
+                                    <TextBlock Text="Công cụ tối ưu hóa nhân hệ thống, mạng, GPU và quyền riêng tư cho Windows 10/11 phiên bản truongphatcom — tích hợp Safe Gaming Mode bảo vệ Anti-Cheat và hoàn tác nhanh từ ảnh chụp trạng thái."
                                                FontSize="12.5"
                                                Foreground="{DynamicResource TextSecondary}"
                                                TextWrapping="Wrap"
                                                Margin="0,2,16,0" />
                                 </StackPanel>
 
-                                <!-- Quick Action Links -->
+                                <!-- Quick Action Links (truongphatcom native actions) -->
                                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                     <Button Style="{StaticResource AccentButtonStyle}"
-                                            Command="{Binding OpenUrlCommand}"
-                                            CommandParameter="https://github.com/Vektor010/axis"
+                                            Command="{Binding ShowHealthCheckOverviewCommand}"
                                             Padding="12,6"
                                             FontSize="11.5"
                                             Margin="0,0,0,6">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xE774;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                            <TextBlock Text="GitHub проекта" VerticalAlignment="Center" />
+                                            <TextBlock Text="&#xE9D9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                            <TextBlock Text="Kiểm tra sức khỏe" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
                                     <StackPanel Orientation="Horizontal">
                                         <Button Style="{StaticResource FluentButtonStyle}"
-                                                Command="{Binding OpenUrlCommand}"
-                                                CommandParameter="https://noverse.dev/docs/win-config/"
+                                                Command="{Binding CheckUpdateCommand}"
                                                 Padding="10,5"
                                                 FontSize="11"
                                                 Margin="0,0,6,0"
-                                                Content="Noverse Docs" />
+                                                Content="Kiểm tra bản mới" />
                                         <Button Style="{StaticResource FluentButtonStyle}"
-                                                Command="{Binding OpenUrlCommand}"
-                                                CommandParameter="https://github.com/Vektor010/axis/releases"
+                                                Command="{Binding OpenLogFolderCommand}"
                                                 Padding="10,5"
                                                 FontSize="11"
-                                                Content="Релизы" />
+                                                Margin="0,0,6,0"
+                                                Content="Thư mục nhật ký" />
+                                        <Button Style="{StaticResource FluentButtonStyle}"
+                                                Command="{Binding OpenUrlCommand}"
+                                                CommandParameter="https://github.com/namhbcf1/truongphatcom"
+                                                Padding="10,5"
+                                                FontSize="11"
+                                                Content="Trang GitHub" />
                                     </StackPanel>
                                 </StackPanel>
                             </Grid>
@@ -2298,29 +2445,29 @@
                                         <Border Width="24" Height="24" CornerRadius="6" Background="{DynamicResource AccentFill}" Margin="0,0,8,0">
                                             <TextBlock Text="&#xE950;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
-                                        <TextBlock Text="АРХИТЕКТУРА И СБОРКА" Style="{StaticResource CardHeaderStyle}" VerticalAlignment="Center" />
+                                        <TextBlock Text="KIẾN TRÚC VÀ BẢN DỰNG" Style="{StaticResource CardHeaderStyle}" VerticalAlignment="Center" />
                                     </StackPanel>
 
                                     <Border Background="{DynamicResource SearchBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,10">
                                         <StackPanel>
                                             <Grid Margin="0,3">
-                                                <TextBlock Text="Версия ядра" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
-                                                <TextBlock Text="AXIS 3.0.0 (2026)" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" />
+                                                <TextBlock Text="Phiên bản nhân" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="truongphatcom 3.4 (2026)" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" />
                                             </Grid>
                                             <Grid Margin="0,3">
-                                                <TextBlock Text="Платформа" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="Nền tảng" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
                                                 <TextBlock Text=".NET Framework 4.x • WPF x64" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" />
                                             </Grid>
                                             <Grid Margin="0,3">
-                                                <TextBlock Text="Стиль и рендер" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="Giao diện và dựng hình" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
                                                 <TextBlock Text="Fluent 2 • Graphite Blue • DWM Native" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource CyanAccentBrush}" HorizontalAlignment="Right" />
                                             </Grid>
                                             <Grid Margin="0,3">
-                                                <TextBlock Text="Размер дистрибутива" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
-                                                <TextBlock Text="~1.4 МБ (без зависимостей)" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Right" />
+                                                <TextBlock Text="Dung lượng tệp" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="~1.9 MB (không cần thư viện ngoài)" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Right" />
                                             </Grid>
                                             <Grid Margin="0,3">
-                                                <TextBlock Text="Нативные модули" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="Mô-đun native" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
                                                 <TextBlock Text="WDDM • WNF • MMCSS • NVML • NVDRS" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" />
                                             </Grid>
                                         </StackPanel>
@@ -2335,29 +2482,29 @@
                                         <Border Width="24" Height="24" CornerRadius="6" Background="{DynamicResource SuccessFill}" Margin="0,0,8,0">
                                             <TextBlock Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
-                                        <TextBlock Text="БАЗА ТВИКОВ И ВЕРИФИКАЦИЯ" Style="{StaticResource CardHeaderStyle}" VerticalAlignment="Center" />
+                                        <TextBlock Text="CƠ SỞ DỮ LIỆU VÀ KIỂM ĐỊNH" Style="{StaticResource CardHeaderStyle}" VerticalAlignment="Center" />
                                     </StackPanel>
 
                                     <Border Background="{DynamicResource SearchBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,10">
                                         <StackPanel>
                                             <Grid Margin="0,3">
-                                                <TextBlock Text="Всего оптимизаций" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="Tổng số tinh chỉnh" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
                                                 <TextBlock Text="{Binding DatabaseStatsDisplay}" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" />
                                             </Grid>
                                             <Grid Margin="0,3">
-                                                <TextBlock Text="Первоисточник" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="Nguồn chuẩn hóa" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
                                                 <TextBlock Text="nohuto/win-config + app-guides" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" />
                                             </Grid>
                                             <Grid Margin="0,3">
-                                                <TextBlock Text="Готовые PS1 скрипты" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
-                                                <TextBlock Text="52 скрипта (AST проверены)" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" />
+                                                <TextBlock Text="Script PS1 đi kèm" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="52 script (đã kiểm tra AST)" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" />
                                             </Grid>
                                             <Grid Margin="0,3">
-                                                <TextBlock Text="Автотесты движка" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
-                                                <TextBlock Text="15+ сьюитов • 8100+ PASS" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Right" />
+                                                <TextBlock Text="Kiểm thử tự động" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="15+ bộ kiểm thử • 8410 PASS" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Right" />
                                             </Grid>
                                             <Grid Margin="0,3">
-                                                <TextBlock Text="Целостность базы" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="Toàn vẹn dữ liệu" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
                                                 <TextBlock Text="SHA-256 Embedded Verified" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource CyanAccentBrush}" HorizontalAlignment="Right" />
                                             </Grid>
                                         </StackPanel>
@@ -2380,53 +2527,53 @@
                                         <Border Width="24" Height="24" CornerRadius="6" Background="{DynamicResource CyanFill}" Margin="0,0,8,0">
                                             <TextBlock Text="&#xE945;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource CyanAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
-                                        <TextBlock Text="КЛЮЧЕВЫЕ ВОЗМОЖНОСТИ" Style="{StaticResource CardHeaderStyle}" VerticalAlignment="Center" />
+                                        <TextBlock Text="TÍNH NĂNG CỐT LÕI" Style="{StaticResource CardHeaderStyle}" VerticalAlignment="Center" />
                                     </StackPanel>
 
-                                    <TextBlock Text="• Прямая настройка системного реестра с автоматическим снимком исходных значений и безопасным откатом в один клик." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                                    <TextBlock Text="• Сетевой стек 2026: TCP BBR2 (Windows 11), отключение Nagle/LLMNR/mDNS, настройка RSS/RSC и очередей сетевой карты." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                                    <TextBlock Text="• Гейминг и минимальный input-lag: HAGS, Flip Queue, MMCSS/NDIS, Game Mode WNF, отключение CEF-нагрузки Steam и телеметрии NVIDIA." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                                    <TextBlock Text="• Живой мониторинг температуры GPU (NVML), нагрузки ЦП/RAM, пинга и отслеживание внешних изменений реестра в реальном времени." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                                    <TextBlock Text="• Tinh chỉnh Registry trực tiếp kèm tự động sao lưu giá trị gốc và hoàn tác an toàn chỉ với một cú nhấp." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                    <TextBlock Text="• Mạng 2026: TCP BBR2 (Windows 11), tắt Nagle/LLMNR/mDNS, tinh chỉnh RSS/RSC và hàng đợi card mạng." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                    <TextBlock Text="• Gaming độ trễ thấp: HAGS, Flip Queue, MMCSS/NDIS, Game Mode WNF, giảm tải CEF của Steam và telemetry NVIDIA." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                    <TextBlock Text="• Theo dõi trực tiếp nhiệt độ GPU (NVML), mức tải CPU/RAM, ping và thay đổi Registry theo thời gian thực." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
 
-                            <!-- Card 4: Shortcuts & Author Info -->
+                            <!-- Card 4: Shortcuts & Info -->
                             <Border Grid.Column="1" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Padding="18,16" Margin="6,0,0,0">
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                         <Border Width="24" Height="24" CornerRadius="6" Background="{DynamicResource WarningFill}" Margin="0,0,8,0">
                                             <TextBlock Text="&#xE765;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource WarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
-                                        <TextBlock Text="БЫСТРОЕ УПРАВЛЕНИЕ И СОВЕТЫ" Style="{StaticResource CardHeaderStyle}" VerticalAlignment="Center" />
+                                        <TextBlock Text="PHÍM TẮT VÀ HƯỚNG DẪN NHANH" Style="{StaticResource CardHeaderStyle}" VerticalAlignment="Center" />
                                     </StackPanel>
 
                                     <Grid Margin="0,3">
-                                        <TextBlock Text="Мгновенный поиск по всем твикам" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Tìm kiếm nhanh toàn bộ tinh chỉnh" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                         <Border HorizontalAlignment="Right" CornerRadius="4" Background="{DynamicResource BadgeBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="6,2">
                                             <TextBlock Text="Ctrl + K  /  Ctrl + F" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{DynamicResource TextPrimary}" />
                                         </Border>
                                     </Grid>
                                     <Grid Margin="0,3">
-                                        <TextBlock Text="Ключи реестра и ссылка на источник" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Xem khóa Registry và thông số chi tiết" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                         <Border HorizontalAlignment="Right" CornerRadius="4" Background="{DynamicResource BadgeBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="6,2">
-                                            <TextBlock Text="Клик по карточке" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{DynamicResource TextPrimary}" />
+                                            <TextBlock Text="Nhấp vào thẻ" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{DynamicResource TextPrimary}" />
                                         </Border>
                                     </Grid>
                                     <Grid Margin="0,3">
-                                        <TextBlock Text="Копировать конфиг ПК в буфер" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Sao chép cấu hình PC vào khay nhớ" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                         <Border HorizontalAlignment="Right" CornerRadius="4" Background="{DynamicResource BadgeBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="6,2">
-                                            <TextBlock Text="Обзор → Копировать" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{DynamicResource TextPrimary}" />
+                                            <TextBlock Text="Tổng quan → Sao chép" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{DynamicResource TextPrimary}" />
                                         </Border>
                                     </Grid>
                                     <Grid Margin="0,3">
-                                        <TextBlock Text="Сверка с GitHub автора (CLI)" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Đồng bộ nguồn tinh chỉnh (CLI)" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                         <Border HorizontalAlignment="Right" CornerRadius="4" Background="{DynamicResource BadgeBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="6,2">
                                             <TextBlock Text="sync-upstream.ps1" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{DynamicResource CyanAccentBrush}" />
                                         </Border>
                                     </Grid>
 
                                     <Border Background="{DynamicResource SearchBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,10,0,0">
-                                        <TextBlock Text="Автор сборки: Vektor010 • База знаний: Noverse (nohuto/win-config) • Открытый исходный код"
+                                        <TextBlock Text="Phiên bản: truongphatcom (Safe Gaming Edition) • Nguồn kiến thức: Noverse (nohuto/win-config) • Mã nguồn mở"
                                                    FontSize="10.5"
                                                    Foreground="{DynamicResource TextSecondary}"
                                                    TextWrapping="Wrap" />

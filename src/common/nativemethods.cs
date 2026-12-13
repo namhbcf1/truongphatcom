@@ -47,7 +47,7 @@ namespace WinTweaker.Common
                 DwmSetWindowAttribute(hwnd, attr, ref darkValue, sizeof(int));
                 if (journal != null && isDark)
                 {
-                    journal.Log("INFO", "", "Заголовок окна: применен темный режим (DWMWA_USE_IMMERSIVE_DARK_MODE)");
+                    journal.Log("INFO", "", "Thanh tiêu đề cửa sổ: đã áp dụng chế độ tối (DWMWA_USE_IMMERSIVE_DARK_MODE)");
                 }
 
                 // Windows 11 rounded corners (Build 22000+)
@@ -63,7 +63,7 @@ namespace WinTweaker.Common
                         DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref backdropType, sizeof(int));
                         if (journal != null)
                         {
-                            journal.Log("INFO", "", "Mica: применено (билд " + build + ")");
+                            journal.Log("INFO", "", "Mica: đã áp dụng (build " + build + ")");
                         }
                     }
                     else
@@ -73,7 +73,7 @@ namespace WinTweaker.Common
                         DwmSetWindowAttribute(hwnd, DWMWA_MICA_EFFECT, ref mica, sizeof(int));
                         if (journal != null)
                         {
-                            journal.Log("INFO", "", "Mica: применено (билд " + build + ")");
+                            journal.Log("INFO", "", "Mica: đã áp dụng (build " + build + ")");
                         }
                     }
                 }
@@ -81,7 +81,7 @@ namespace WinTweaker.Common
                 {
                     if (journal != null)
                     {
-                        journal.Log("INFO", "", "Mica: не поддерживается (билд " + build + ")");
+                        journal.Log("INFO", "", "Mica: không được hỗ trợ (build " + build + ")");
                     }
                 }
             }

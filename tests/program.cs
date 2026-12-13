@@ -110,6 +110,12 @@ namespace WinTweaker.Tests
                 Console.WriteLine("\n--- ТЕСТ-СЮИТ 16: Аудит v3.0.0 (реальные датчики SystemInfoService, отсутствие фейков, рекомендации, диалоги) ---");
                 RunV3ArchitectureAndTelemetryAuditTests(tweaksPath);
 
+                Console.WriteLine("\n--- ТЕСТ-СЮИТ 17: Kiểm tra SystemHealthService (Health Checks & Hardware Profile) ---");
+                RunSystemHealthServiceTests();
+
+                Console.WriteLine("\n--- ТЕСТ-СЮИТ 18: Kiểm tra TelemetryService (Cloudflare Worker schema & Sanitizer) ---");
+                RunTelemetryServiceTests();
+
                 Console.WriteLine("\n==================================================================");
                 Console.WriteLine(string.Format("ИТОГО ТЕСТОВ: {0} | УСПЕШНО: {1} | ПРОВАЛЕНО: {2}", _totalTests, _passedTests, _failedTests));
                 Console.WriteLine("==================================================================");
@@ -727,13 +733,13 @@ namespace WinTweaker.Tests
             JournalManager journalTestMode = new JournalManager(tempLogTestMode, isTestMode: true);
             RestorePointManager rpmTestMode = new RestorePointManager(isRealMode: false);
             bool resTm = rpmTestMode.EnsureRestorePoint("Test Mode Run", journalTestMode, out msg);
-            Assert(!resTm && msg.Contains("пропущена (тестовый режим)"),
+            Assert(!resTm && msg.Contains("đã bỏ qua (chế độ thử nghiệm)"),
                 "RestorePoint: в тестовом режиме точка пропускается", msg);
             Assert(rpmTestMode.ProcessRunner is TestModeProcessRunner,
                 "RestorePoint: в тестовом режиме используется TestModeProcessRunner");
             Assert(((TestModeProcessRunner)rpmTestMode.ProcessRunner).CallCount == 0,
                 "RestorePoint: TestModeProcessRunner не запускал команд");
-            Assert(journalTestMode.Entries.Exists(e => e.Message.Contains("пропущена (тестовый режим)")),
+            Assert(journalTestMode.Entries.Exists(e => e.Message.Contains("đã bỏ qua (chế độ thử nghiệm)")),
                 "RestorePoint: в журнал записано о пропуске в тестовом режиме");
             try { File.Delete(tempLogTestMode); } catch { }
 
@@ -845,7 +851,7 @@ namespace WinTweaker.Tests
             MockProcessRunner runner4 = new MockProcessRunner();
             RestorePointManager rpmDisabled = new RestorePointManager(runner4, new MockClock(), () => false, isRealMode: true);
             bool res4 = rpmDisabled.EnsureRestorePoint("SR Disabled", null, out msg);
-            Assert(!res4 && msg.Contains("отключена") && runner4.CallCount == 0,
+            Assert(!res4 && msg.Contains("đang tắt") && runner4.CallCount == 0,
                 "RestorePoint: Сценарий 4 — защита отключена: информационное сообщение без блокировки твика",
                 "вызовов runner=" + runner4.CallCount);
 
@@ -857,7 +863,7 @@ namespace WinTweaker.Tests
             string tempLog = Path.Combine(Path.GetTempPath(), "tweaker_test_journal_" + Guid.NewGuid() + ".log");
             JournalManager testJournal = new JournalManager(tempLog);
             bool res5 = rpm5.EnsureRestorePoint("Error Run", testJournal, out msg);
-            Assert(!res5 && msg.Contains("Ошибка") && runner5.CallCount == 1,
+            Assert(!res5 && msg.Contains("Lỗi khi tạo điểm khôi phục") && runner5.CallCount == 1,
                 "RestorePoint: Сценарий 5 — ошибка PowerShell возвращает false и фиксируется в Журнале",
                 msg + ", вызовов runner=" + runner5.CallCount);
             Assert(testJournal.Entries.Exists(e => e.Level == "WARN"),
@@ -1076,17 +1082,17 @@ namespace WinTweaker.Tests
                 if (!groupCounts.ContainsKey(grp)) groupCounts[grp] = 0;
                 groupCounts[grp]++;
             }
-            int grpMain = groupCounts.ContainsKey("Основное") ? groupCounts["Основное"] : 0;
-            int grpNav = groupCounts.ContainsKey("Панель навигации") ? groupCounts["Панель навигации"] : 0;
-            int grpSearch = groupCounts.ContainsKey("Поиск") ? groupCounts["Поиск"] : 0;
+            int grpMain = groupCounts.ContainsKey("Chung") ? groupCounts["Chung"] : 0;
+            int grpNav = groupCounts.ContainsKey("Bảng điều hướng") ? groupCounts["Bảng điều hướng"] : 0;
+            int grpSearch = groupCounts.ContainsKey("Tìm kiếm") ? groupCounts["Tìm kiếm"] : 0;
             int sumGroups = 0;
             foreach (int gc in groupCounts.Values) sumGroups += gc;
             Assert(sumGroups == tweaks.Count && grpMain > 0 && grpNav > 0 && grpSearch > 0,
                 "Tachyon_GroupCountsFromData: Распределение твиков по группам",
-                string.Format("Основное={0}, Панель навигации={1}, Поиск={2}, всего групп={3}", grpMain, grpNav, grpSearch, groupCounts.Count));
+                string.Format("Chung={0}, Bảng điều hướng={1}, Tìm kiếm={2}, всего групп={3}", grpMain, grpNav, grpSearch, groupCounts.Count));
 
             // 4. Tachyon_SearchByNameSuccess: фильтрация и поиск (успешный)
-            string query = "Компактный";
+            string query = "Thu gọn khoảng cách";
             List<TweakItem> searchResults = new List<TweakItem>();
             for (int i = 0; i < tweaks.Count; i++)
             {
@@ -1181,9 +1187,9 @@ namespace WinTweaker.Tests
 
             // 13. Tachyon_PingNullGatewayReturnsNoData: ping без шлюза возвращает «Нет данных»
             SystemInfoService sysInfo = new SystemInfoService();
-            SystemMetrics metricsNull = sysInfo.CollectLiveMetrics("Нет данных");
-            Assert(metricsNull.PingDisplay == "Нет данных" && metricsNull.PingMs == -1,
-                "Tachyon_PingNullGatewayReturnsNoData: Ping без шлюза возвращает 'Нет данных'",
+            SystemMetrics metricsNull = sysInfo.CollectLiveMetrics("Không có dữ liệu");
+            Assert(metricsNull.PingDisplay == "Không có dữ liệu" && metricsNull.PingMs == -1,
+                "Tachyon_PingNullGatewayReturnsNoData: Ping без шлюза возвращает 'Không có dữ liệu'",
                 string.Format("PingDisplay='{0}', PingMs={1}", metricsNull.PingDisplay, metricsNull.PingMs));
 
             // 14. D2_Point4_PresetsTooltip: При наличии пресетов кнопка активна и подсказка 'Применить все рекомендуемые твики'
@@ -1269,13 +1275,13 @@ namespace WinTweaker.Tests
                 "D4A_NoDuplicateRegistryKeys: Нет повторяющихся (hive, path, name) вне записей с needs_review",
                 string.Format("Всего реестровых ключей={0}, дубликат={1}", regKeys.Count, duplicateRegFound ? duplicateRegKey : "нет"));
 
-            // 20. D4A_AllTweaksHaveRussianName: У каждого твика есть name_ru с кириллицей
+            // 20. D4A_AllTweaksHaveLocalizedName: Mỗi tinh chỉnh đều có tên đã Việt hóa (không còn chữ Nga)
             bool allHaveRuName = true;
             string failedTweakRu = "";
             Regex cyrillicRe = new Regex(@"[а-яА-ЯёЁ]");
             for (int i = 0; i < tweaks.Count; i++)
             {
-                if (string.IsNullOrEmpty(tweaks[i].name_ru) || !cyrillicRe.IsMatch(tweaks[i].name_ru))
+                if (string.IsNullOrEmpty(tweaks[i].name_ru) || cyrillicRe.IsMatch(tweaks[i].name_ru))
                 {
                     allHaveRuName = false;
                     failedTweakRu = tweaks[i].id;
@@ -1283,8 +1289,8 @@ namespace WinTweaker.Tests
                 }
             }
             Assert(allHaveRuName,
-                "D4A_AllTweaksHaveRussianName: У каждого твика есть name_ru с кириллицей",
-                string.Format("Все {0} с кириллицей, ошибка на={1}", tweaks.Count, allHaveRuName ? "нет" : failedTweakRu));
+                "D4A_AllTweaksHaveLocalizedName: Tất cả tinh chỉnh đều có name_ru hợp lệ (không còn ký tự Cyrillic)",
+                string.Format("Tổng {0}, lỗi tại={1}", tweaks.Count, allHaveRuName ? "không" : failedTweakRu));
 
             // 21. D4A_AllTweaksHaveRegistryBlock: У каждой записи не менее 1 registry-блока
             bool allHaveReg = true;
@@ -1424,8 +1430,8 @@ namespace WinTweaker.Tests
                              (st.IsGameRunning == false) &&
                              (st.PowerProfileLowValue == 1) &&
                              (st.IsPowerProfileActive == false) &&
-                             (st.ActiveGameProcessName == "Отсутствует") &&
-                             (st.CpuSetIdsDisplay == "Не назначены");
+                             (st.ActiveGameProcessName == "Không có") &&
+                             (st.CpuSetIdsDisplay == "Chưa gán");
                 Assert(defOk,
                     "GameModeWnf_StateDefaults: Конструктор GameModeState инициализирует ожидаемые значения по умолчанию",
                     string.Format("Pid={0}, Running={1}, LowVal={2}", st.ActiveGamePid, st.IsGameRunning, st.PowerProfileLowValue));
@@ -2309,6 +2315,79 @@ namespace WinTweaker.Tests
             {
                 try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true); } catch { }
             }
+        }
+
+        private static void RunSystemHealthServiceTests()
+        {
+            RestorePointManager mockRpm = new RestorePointManager(isRealMode: false);
+            List<HealthCheckItem> checks = SystemHealthService.GetHealthChecks(mockRpm);
+            Assert(checks != null && checks.Count == 6,
+                "SystemHealthService_HealthChecksCount: Trả về đúng 6 mục kiểm tra sức khỏe",
+                "count=" + (checks != null ? checks.Count : 0));
+
+            bool allHaveVietnameseNames = checks != null;
+            if (checks != null)
+            {
+                for (int i = 0; i < checks.Count; i++)
+                {
+                    if (string.IsNullOrEmpty(checks[i].Name) ||
+                        string.IsNullOrEmpty(checks[i].StatusText) ||
+                        string.IsNullOrEmpty(checks[i].BadgeColor))
+                    {
+                        allHaveVietnameseNames = false;
+                        break;
+                    }
+                }
+            }
+            Assert(allHaveVietnameseNames,
+                "SystemHealthService_HealthCheckFields: Tất cả các mục đều có tên, trạng thái tiếng Việt và BadgeColor hợp lệ");
+
+            HardwareProfile profile = SystemHealthService.DetectHardwareProfile();
+            Assert(profile != null && profile.OsBuild > 0 && !string.IsNullOrEmpty(profile.SummaryText),
+                "SystemHealthService_HardwareProfile: Nhận diện được OsBuild > 0 và SummaryText hợp lệ",
+                profile != null ? profile.SummaryText : "null");
+
+            string toggleMsg;
+            bool sbToggle = SystemHealthService.ToggleHealthItem("secureboot", true, out toggleMsg);
+            Assert(!sbToggle && !string.IsNullOrEmpty(toggleMsg) && toggleMsg.Contains("BIOS"),
+                "SystemHealthService_ToggleSecureBootBlocked: Secure Boot không cho bật qua Registry và báo đúng tiếng Việt",
+                toggleMsg);
+            bool badKeyToggle = SystemHealthService.ToggleHealthItem("", true, out toggleMsg);
+            Assert(!badKeyToggle && !string.IsNullOrEmpty(toggleMsg),
+                "SystemHealthService_ToggleEmptyKeySafe: Key rỗng trả về false an toàn với thông báo tiếng Việt",
+                toggleMsg);
+        }
+
+        private static void RunTelemetryServiceTests()
+        {
+            string cleanSpec = TelemetryService.SanitizeSpec("13th Gen Intel(R) Core(TM) i5-1340P; SN:1234567890!", 64, "Unknown");
+            Assert(!cleanSpec.Contains(";") && !cleanSpec.Contains("!") && !cleanSpec.Contains("1234567890") && cleanSpec.Contains("i5-1340P"),
+                "TelemetryService_SanitizeSpec: Lọc ký tự cấm và dãy 8+ chữ số hợp lệ",
+                cleanSpec);
+
+            string json = TelemetryService.BuildEventJson(
+                "startup",
+                0,
+                19044,
+                "truongphatcom/Laptop+Test",
+                "Intel i5-1340P",
+                "NVIDIA GeForce RTX 4060",
+                "16.0 GB",
+                "MSI MS-13Q1");
+
+            var js = new System.Web.Script.Serialization.JavaScriptSerializer();
+            var parsed = js.Deserialize<Dictionary<string, object>>(json);
+            bool hasAllKeys = parsed != null && parsed.Count == 11 &&
+                parsed.ContainsKey("at") && parsed.ContainsKey("board") && parsed.ContainsKey("build") &&
+                parsed.ContainsKey("code") && parsed.ContainsKey("cpu") && parsed.ContainsKey("gpu") &&
+                parsed.ContainsKey("id") && parsed.ContainsKey("line") && parsed.ContainsKey("model") &&
+                parsed.ContainsKey("ram") && parsed.ContainsKey("version");
+            string idVal = parsed != null && parsed.ContainsKey("id") ? parsed["id"].ToString() : "";
+            string verVal = parsed != null && parsed.ContainsKey("version") ? parsed["version"].ToString() : "";
+            bool idHexOk = idVal.Length == 32 && System.Text.RegularExpressions.Regex.IsMatch(idVal, "^[a-f0-9]{32}$");
+            Assert(hasAllKeys && idHexOk && verVal == TelemetryService.AppVersion,
+                "TelemetryService_BuildEventJson: Đủ 11 trường schema Cloudflare Worker, id 32 hex, version 3.4.0",
+                string.Format("keys={0}, idLen={1}, ver={2}", parsed != null ? parsed.Count : 0, idVal.Length, verVal));
         }
     }
 }

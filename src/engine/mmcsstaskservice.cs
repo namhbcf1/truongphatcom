@@ -27,11 +27,11 @@ namespace WinTweaker.Engine
         public MmcssTaskState()
         {
             this.SystemResponsiveness = 20;
-            this.SystemResponsivenessDisplay = "20% (Стандартное)";
+            this.SystemResponsivenessDisplay = "20% (Mặc định)";
             this.NetworkThrottlingIndex = 10;
-            this.NetworkThrottlingDisplay = "10 NBL / такт";
+            this.NetworkThrottlingDisplay = "10 NBL / nhịp";
             this.NoLazyMode = 0;
-            this.LazyModeDisplay = "Энергосбережение вкл.";
+            this.LazyModeDisplay = "Đang bật tiết kiệm điện";
             this.SchedulerTimerResolution = 10000;
             this.SchedulerPeriod = 100000;
             this.IsAvrtAvailable = false;
@@ -41,7 +41,7 @@ namespace WinTweaker.Engine
             this.AvailableTasksCount = 0;
             this.RegisteredTasksList = "Audio, Games, Pro Audio";
             this.IsMmcssOptimized = false;
-            this.StatusSummary = "MMCSS: Инициализация...";
+            this.StatusSummary = "MMCSS: Đang khởi tạo...";
         }
     }
 
@@ -135,29 +135,27 @@ namespace WinTweaker.Engine
             // Форматирование SystemResponsiveness (Noverse: 100 отключает резервирование CPU для фона, отдавая 100% играм)
             if (state.SystemResponsiveness >= 100)
             {
-                state.SystemResponsivenessDisplay = "100% (Игровой режим: фоновые задачи не резервируют CPU)";
+                state.SystemResponsivenessDisplay = "100% (Chế độ game: tác vụ nền không giữ CPU)";
             }
             else if (state.SystemResponsiveness <= 10)
             {
-                state.SystemResponsivenessDisplay = string.Format("{0}% (Приоритет мультимедиа: резерв 10%)", state.SystemResponsiveness);
+                state.SystemResponsivenessDisplay = string.Format("{0}% (Ưu tiên đa phương tiện: dự phòng 10%)", state.SystemResponsiveness);
             }
             else
             {
-                state.SystemResponsivenessDisplay = string.Format("{0}% (Стандартное: резерв {0}% CPU для фона)", state.SystemResponsiveness);
+                state.SystemResponsivenessDisplay = string.Format("{0}% (Mặc định: dự phòng {0}% CPU cho nền)", state.SystemResponsiveness);
             }
 
-            // Форматирование NetworkThrottlingIndex (Noverse: 0xFFFFFFFF = NDIS_INDICATE_ALL_NBLS, троттлинг выключен)
             if (state.NetworkThrottlingIndex == 0xFFFFFFFF || state.NetworkThrottlingIndex >= 71)
             {
-                state.NetworkThrottlingDisplay = "Отключен (0xFFFFFFFF — максимум NDIS)";
+                state.NetworkThrottlingDisplay = "Đã tắt (0xFFFFFFFF — tối đa NDIS)";
             }
             else
             {
-                state.NetworkThrottlingDisplay = string.Format("{0} пакетов/такт (Ограничение NDIS)", state.NetworkThrottlingIndex);
+                state.NetworkThrottlingDisplay = string.Format("{0} gói/nhịp (Giới hạn NDIS)", state.NetworkThrottlingIndex);
             }
 
-            // Форматирование NoLazyMode
-            state.LazyModeDisplay = state.NoLazyMode == 1 ? "Высокая точность (NoLazyMode=1)" : "Энергосберегающий режим (0)";
+            state.LazyModeDisplay = state.NoLazyMode == 1 ? "Độ chính xác cao (NoLazyMode=1)" : "Chế độ tiết kiệm điện (0)";
 
             // 2. Чтение списка доступных задач из Tasks (Audio, Pro Audio, Games, etc.)
             try
@@ -222,11 +220,11 @@ namespace WinTweaker.Engine
 
             if (state.IsMmcssOptimized)
             {
-                state.StatusSummary = "MMCSS: Оптимизирован для киберспорта и минимального инпут-лага";
+                state.StatusSummary = "MMCSS: Đã tối ưu cho Esports và độ trễ thấp nhất";
             }
             else
             {
-                state.StatusSummary = "MMCSS: Стандартные параметры Windows (возможны задержки)";
+                state.StatusSummary = "MMCSS: Thiết lập mặc định của Windows (có thể trễ)";
             }
 
             return state;

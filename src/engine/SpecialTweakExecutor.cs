@@ -1101,12 +1101,12 @@ namespace WinTweaker.Engine
                 if (IsSysMainServiceDisabled(store))
                 {
                     SaveCustomSnapshot(stateManager, id, "MemCompression", "SysMainDisabled");
-                    journal.Log("APPLY", id, "Сжатие памяти (MMAgent) уже неактивно — служба SysMain отключена в системе");
+                    journal.Log("APPLY", id, "Nén bộ nhớ (MMAgent) đã tắt sẵn — dịch vụ SysMain không chạy trên hệ thống");
                     return true;
                 }
                 int rc = RunProcess("powershell.exe", "-NoProfile -Command \"Disable-MMAgent -MemoryCompression\"", 12000);
                 SaveCustomSnapshot(stateManager, id, "MemCompression", "Enabled");
-                journal.Log(rc == 0 ? "APPLY" : "ERROR", id, "Выполнен Disable-MMAgent -MemoryCompression (exit=" + rc + ")");
+                journal.Log(rc == 0 ? "APPLY" : "ERROR", id, "Đã thực thi Disable-MMAgent -MemoryCompression (exit=" + rc + ")");
                 return rc == 0;
             }
 
@@ -1123,7 +1123,7 @@ namespace WinTweaker.Engine
                 {
                     store.SetValue("HKLM", fsPath, "NtfsDisableLastAccessUpdate", 1, RegistryValueKind.DWord);
                 }
-                journal.Log("APPLY", id, string.Format("Отключено обновление времени последнего доступа NTFS (fsutil exit={0})", rc));
+                journal.Log("APPLY", id, string.Format("Đã tắt cập nhật dấu thời gian truy cập NTFS (fsutil exit={0})", rc));
                 return true;
             }
 
@@ -1135,8 +1135,8 @@ namespace WinTweaker.Engine
                 SaveCustomSnapshot(stateManager, id, "vdf_prev", prev ?? "");
                 bool ok = SteamConfigHelper.SetLocalConfigValue(vdfSpec.Section, vdfSpec.Key, vdfSpec.ApplyValue);
                 journal.Log(ok ? "APPLY" : "WARN", id,
-                    ok ? string.Format("Steam VDF [{0}\\{1}] = {2} (перезапустите Steam, если открыт)", vdfSpec.Section, vdfSpec.Key, vdfSpec.ApplyValue)
-                       : "Файл localconfig.vdf Steam не найден");
+                    ok ? string.Format("Steam VDF [{0}\\{1}] = {2} (hãy khởi động lại Steam nếu đang mở)", vdfSpec.Section, vdfSpec.Key, vdfSpec.ApplyValue)
+                       : "Không tìm thấy tệp localconfig.vdf của Steam");
                 return ok;
             }
 
@@ -1161,7 +1161,7 @@ namespace WinTweaker.Engine
                     }
                 }
                 stateManager.SaveSnapshotIfAbsent(id, snap);
-                journal.Log("APPLY", id, string.Format("Отключена модерация прерываний (*InterruptModeration=0) для {0} NIC", nics.Count));
+                journal.Log("APPLY", id, string.Format("Đã tắt điều tiết ngắt (*InterruptModeration=0) cho {0} card mạng", nics.Count));
                 return true;
             }
 
@@ -1200,7 +1200,7 @@ namespace WinTweaker.Engine
                     if (rc != 0 && !string.IsNullOrEmpty(prevGuid))
                     {
                         rc = RunProcess("powercfg.exe", "/setactive SCHEME_CURRENT", 4000);
-                        activatedDesc = "SCHEME_CURRENT (применены индексы Noverse)";
+                        activatedDesc = "SCHEME_CURRENT (đã áp dụng cấu hình Noverse)";
                     }
                 }
                 // Apply Noverse High Perf indexes: processor min=100, USB selective suspend=0, PCIe ASPM=0, disk idle=0
@@ -1210,7 +1210,7 @@ namespace WinTweaker.Engine
                 RunProcess("powercfg.exe", "/setacvalueindex SCHEME_CURRENT SUB_DISK DISKIDLE 0", 4000);
                 RunProcess("powercfg.exe", "/setactive SCHEME_CURRENT", 4000);
                 InvalidateCaches();
-                journal.Log(rc == 0 ? "APPLY" : "ERROR", id, "Активирована схема питания " + activatedDesc);
+                journal.Log(rc == 0 ? "APPLY" : "ERROR", id, "Đã kích hoạt sơ đồ nguồn điện " + activatedDesc);
                 return rc == 0;
             }
 
@@ -1224,7 +1224,7 @@ namespace WinTweaker.Engine
                     ok = (rc == 0);
                 }
                 SaveCustomSnapshot(stateManager, id, "NvTasks", "Disabled");
-                journal.Log("APPLY", id, "Задачи телеметрии NVIDIA (NvTmRep*/NvTmMon*) отключены");
+                journal.Log("APPLY", id, "Đã tắt các tác vụ thu thập dữ liệu NVIDIA (NvTmRep*/NvTmMon*)");
                 return ok;
             }
 
@@ -1250,7 +1250,7 @@ namespace WinTweaker.Engine
                     store.SetValue(hives[i], clientPath, "OptInOrOutPreference", 0, RegistryValueKind.DWord);
                 }
                 stateManager.SaveSnapshotIfAbsent(id, snap);
-                journal.Log("APPLY", id, "Отключена телеметрия NVCPL (OptInOrOutPreference=0 в HKLM и HKCU)");
+                journal.Log("APPLY", id, "Đã tắt thu thập dữ liệu NVCPL (OptInOrOutPreference=0 ở HKLM và HKCU)");
                 return true;
             }
 
@@ -1274,7 +1274,7 @@ namespace WinTweaker.Engine
                     }
                 }
                 stateManager.SaveSnapshotIfAbsent(id, snap);
-                journal.Log("APPLY", id, "Включен режим PowerMizer Max Performance (Enable/Level/LevelAC=1)");
+                journal.Log("APPLY", id, "Đã bật chế độ PowerMizer Max Performance (Enable/Level/LevelAC=1)");
                 return true;
             }
 
@@ -1290,10 +1290,10 @@ namespace WinTweaker.Engine
                 InvalidateCaches();
                 if (rc1 == 0 || rc2 == 0)
                 {
-                    journal.Log("APPLY", id, "Установлен BBR2 + loopbacklargemtu=disabled (фикс Noverse для Steam/127.0.0.1)");
+                    journal.Log("APPLY", id, "Đã bật BBR2 + loopbacklargemtu=disabled (tối ưu Steam/127.0.0.1)");
                     return true;
                 }
-                journal.Log("ERROR", id, string.Format("netsh вернул коды {0}/{1}", rc1, rc2));
+                journal.Log("ERROR", id, string.Format("netsh trả về mã lỗi {0}/{1}", rc1, rc2));
                 return false;
             }
 
@@ -1305,10 +1305,10 @@ namespace WinTweaker.Engine
                 int rc = RunProcess("powercfg.exe", "/hibernate off", 10000);
                 if (rc == 0)
                 {
-                    journal.Log("APPLY", id, "Гибернация отключена через powercfg /hibernate off");
+                    journal.Log("APPLY", id, "Đã tắt ngủ đông qua powercfg /hibernate off");
                     return true;
                 }
-                journal.Log("ERROR", id, "powercfg /hibernate off завершился с кодом " + rc);
+                journal.Log("ERROR", id, "powercfg /hibernate off kết thúc với mã lỗi " + rc);
                 return false;
             }
 
@@ -1318,7 +1318,7 @@ namespace WinTweaker.Engine
                 List<string> audioKeys = EnumerateAudioPowerSettingsSubkeys();
                 if (audioKeys.Count == 0)
                 {
-                    journal.Log("WARN", id, "Не найдено аудиоустройств с веткой PowerSettings");
+                    journal.Log("WARN", id, "Không tìm thấy thiết bị âm thanh có khóa PowerSettings");
                     return false;
                 }
                 TweakSnapshot snap = new TweakSnapshot();
@@ -1346,7 +1346,7 @@ namespace WinTweaker.Engine
                 }
                 DeleteSubkeyIfBogus(AudioClassPrefix + @"\00xx");
                 stateManager.SaveSnapshotIfAbsent(id, snap);
-                journal.Log("APPLY", id, string.Format("Отключен idle timeout (REG_BINARY 00000000) для {0} аудиоустройств", audioKeys.Count));
+                journal.Log("APPLY", id, string.Format("Đã tắt thời gian chờ nghỉ (REG_BINARY 00000000) cho {0} thiết bị âm thanh", audioKeys.Count));
                 return true;
             }
 
@@ -1436,7 +1436,7 @@ namespace WinTweaker.Engine
             {
                 int rc = RunProcess("powershell.exe", "-NoProfile -Command \"Enable-MMAgent -MemoryCompression\"", 12000);
                 stateManager.RemoveSnapshot(id);
-                journal.Log(rc == 0 ? "REVERT" : "ERROR", id, "Выполнен Enable-MMAgent -MemoryCompression (exit=" + rc + ")");
+                journal.Log(rc == 0 ? "REVERT" : "ERROR", id, "Đã thực thi Enable-MMAgent -MemoryCompression (exit=" + rc + ")");
                 return rc == 0;
             }
 
@@ -1450,7 +1450,7 @@ namespace WinTweaker.Engine
                 RunProcess("fsutil.exe", "behavior set disablelastaccess " + fsutilMode, 6000);
                 store.SetValue("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate", unchecked((int)prevVal), RegistryValueKind.DWord);
                 stateManager.RemoveSnapshot(id);
-                journal.Log("REVERT", id, "Восстановлен режим NtfsDisableLastAccessUpdate: " + prevStr);
+                journal.Log("REVERT", id, "Đã khôi phục NtfsDisableLastAccessUpdate: " + prevStr);
                 return true;
             }
 
@@ -1461,7 +1461,7 @@ namespace WinTweaker.Engine
                 string restore = !string.IsNullOrEmpty(prev) ? prev : vdfSpec.RevertValue;
                 bool ok = SteamConfigHelper.SetLocalConfigValue(vdfSpec.Section, vdfSpec.Key, restore);
                 stateManager.RemoveSnapshot(id);
-                journal.Log(ok ? "REVERT" : "WARN", id, string.Format("Steam VDF [{0}\\{1}] восстановлен в {2}", vdfSpec.Section, vdfSpec.Key, restore));
+                journal.Log(ok ? "REVERT" : "WARN", id, string.Format("Steam VDF [{0}\\{1}] đã khôi phục về {2}", vdfSpec.Section, vdfSpec.Key, restore));
                 return ok;
             }
 
@@ -1471,7 +1471,7 @@ namespace WinTweaker.Engine
                 if (string.IsNullOrEmpty(prevGuid)) prevGuid = "381b4222-f694-41f0-9685-ff5bb260df2e"; // Balanced default
                 int rc = RunProcess("powercfg.exe", "/setactive " + prevGuid, 8000);
                 stateManager.RemoveSnapshot(id);
-                journal.Log(rc == 0 ? "REVERT" : "ERROR", id, "Восстановлена схема питания: " + prevGuid);
+                journal.Log(rc == 0 ? "REVERT" : "ERROR", id, "Đã khôi phục sơ đồ nguồn điện: " + prevGuid);
                 return rc == 0;
             }
 
@@ -1484,7 +1484,7 @@ namespace WinTweaker.Engine
                     ok = (rc == 0);
                 }
                 stateManager.RemoveSnapshot(id);
-                journal.Log("REVERT", id, "Задачи NVIDIA повторно включены (при наличии в системе)");
+                journal.Log("REVERT", id, "Đã bật lại các tác vụ NVIDIA (nếu có trên hệ thống)");
                 return ok;
             }
 
@@ -1517,7 +1517,7 @@ namespace WinTweaker.Engine
                         }
                     }
                     stateManager.RemoveSnapshot(id);
-                    journal.Log("REVERT", id, "Значения восстановлены из снимка");
+                    journal.Log("REVERT", id, "Đã khôi phục các giá trị từ ảnh chụp trạng thái");
                     return true;
                 }
                 return false;
@@ -1540,7 +1540,7 @@ namespace WinTweaker.Engine
                 InvalidateCaches();
                 if (rc1 == 0 || rc2 == 0)
                 {
-                    journal.Log("REVERT", id, "TCP CongestionProvider возвращён на " + prev + " + loopbacklargemtu=enabled");
+                    journal.Log("REVERT", id, "Đã đưa TCP CongestionProvider về " + prev + " + loopbacklargemtu=enabled");
                     return true;
                 }
                 return false;
@@ -1552,7 +1552,7 @@ namespace WinTweaker.Engine
                 stateManager.RemoveSnapshot(id);
                 if (rc == 0)
                 {
-                    journal.Log("REVERT", id, "Гибернация включена через powercfg /hibernate on");
+                    journal.Log("REVERT", id, "Đã bật ngủ đông qua powercfg /hibernate on");
                     return true;
                 }
                 return false;
@@ -1587,7 +1587,7 @@ namespace WinTweaker.Engine
                     }
                 }
                 stateManager.RemoveSnapshot(id);
-                journal.Log("REVERT", id, "Восстановлены настройки таймаута простоя аудиоустройств");
+                journal.Log("REVERT", id, "Đã khôi phục cài đặt thời gian chờ nghỉ của thiết bị âm thanh");
                 return true;
             }
 
@@ -1644,8 +1644,8 @@ namespace WinTweaker.Engine
 
         public static string GetLiveDisplayValue(TweakItem tweak, IRegistryStore store, bool isRealMode)
         {
-            if (tweak == null) return "Нет данных";
-            if (IsCleanupAction(tweak)) return "Разовая очистка";
+            if (tweak == null) return "Không có dữ liệu";
+            if (IsCleanupAction(tweak)) return "Dọn dẹp 1 lần";
             string id = tweak.id;
 
             if (!isRealMode)
@@ -1658,7 +1658,7 @@ namespace WinTweaker.Engine
                         return FormatDisplayObject(store.GetValue(act.hive, act.path, act.name));
                     }
                 }
-                return "Не задано (тестовый режим)";
+                return "Chưa thiết lập (thử nghiệm)";
             }
 
             if (id.StartsWith("system-bcd-", StringComparison.OrdinalIgnoreCase) ||
@@ -1674,18 +1674,18 @@ namespace WinTweaker.Engine
             if (string.Equals(id, "system-disable-memory-compression", StringComparison.OrdinalIgnoreCase))
             {
                 TweakStatus mc = CheckMemoryCompressionDisabled(store);
-                return (mc == TweakStatus.Enabled) ? "Отключено (MMAgent)" : "Включено (Windows)";
+                return (mc == TweakStatus.Enabled) ? "Đã tắt (MMAgent)" : "Đang bật (Windows)";
             }
 
             if (string.Equals(id, "system-ntfs-disable-last-access", StringComparison.OrdinalIgnoreCase))
             {
                 object v = store != null ? store.GetValue("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate") : null;
-                if (v == null) return "Не задано";
+                if (v == null) return "Chưa thiết lập";
                 try
                 {
                     uint raw = unchecked((uint)Convert.ToInt32(v));
                     uint mode = raw & 0x3U;
-                    return (mode == 1U || mode == 3U) ? string.Format("Отключено (0x{0:X})", raw) : string.Format("Включено (0x{0:X})", raw);
+                    return (mode == 1U || mode == 3U) ? string.Format("Đã tắt (0x{0:X})", raw) : string.Format("Đang bật (0x{0:X})", raw);
                 }
                 catch { return v.ToString(); }
             }
@@ -1694,21 +1694,21 @@ namespace WinTweaker.Engine
             if (TryGetSteamVdfSpec(id, out vdfSpec))
             {
                 string v = SteamConfigHelper.GetLocalConfigValue(vdfSpec.Section, vdfSpec.Key);
-                return !string.IsNullOrEmpty(v) ? string.Format("{0} ({1})", v, vdfSpec.Key) : "Не задано (по умолчанию Steam)";
+                return !string.IsNullOrEmpty(v) ? string.Format("{0} ({1})", v, vdfSpec.Key) : "Chưa thiết lập (mặc định Steam)";
             }
 
             if (string.Equals(id, "power-noverse-high-performance-plan", StringComparison.OrdinalIgnoreCase))
             {
                 string g = GetActivePowerSchemeGuid();
-                if (string.IsNullOrEmpty(g)) return "Неизвестно";
+                if (string.IsNullOrEmpty(g)) return "Không rõ";
                 return string.Equals(g, "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c", StringComparison.OrdinalIgnoreCase)
-                    ? "High Performance (8c5e7fda)" : ("Схема: " + g);
+                    ? "High Performance (8c5e7fda)" : ("Gói nguồn: " + g);
             }
 
             if (string.Equals(id, "network-interrupt-moderation-low", StringComparison.OrdinalIgnoreCase))
             {
                 List<string> nics = EnumerateRealPhysicalNicSubkeys();
-                if (nics.Count == 0) return "Устройство не обнаружено";
+                if (nics.Count == 0) return "Không tìm thấy thiết bị";
                 for (int i = 0; i < nics.Count; i++)
                 {
                     string path = NicClassPrefix + @"\" + nics[i];
@@ -1722,7 +1722,7 @@ namespace WinTweaker.Engine
             if (string.Equals(id, "nvidia-disable-scheduled-tasks", StringComparison.OrdinalIgnoreCase))
             {
                 TweakStatus ts = CheckNvidiaTasksDisabledStatus();
-                return (ts == TweakStatus.Enabled) ? "Задачи отключены" : "Активны (или не установлены)";
+                return (ts == TweakStatus.Enabled) ? "Đã tắt tác vụ" : "Đang bật (hoặc chưa cài)";
             }
 
             string[] dispTaskPaths;
@@ -1730,8 +1730,8 @@ namespace WinTweaker.Engine
             {
                 int foundCount, disabledCount;
                 TweakStatus ts = CheckScheduledTaskGroupStatus(dispTaskPaths, out foundCount, out disabledCount);
-                if (foundCount == 0 || ts == TweakStatus.Unavailable) return "Задачи не обнаружены в этой ОС";
-                return string.Format("Отключено {0} из {1} задач", disabledCount, foundCount);
+                if (foundCount == 0 || ts == TweakStatus.Unavailable) return "Không có tác vụ trong bản HĐH này";
+                return string.Format("Đã tắt {0} / {1} tác vụ", disabledCount, foundCount);
             }
 
             if (string.Equals(id, "network-congestion-provider-bbr", StringComparison.OrdinalIgnoreCase))
@@ -1755,34 +1755,34 @@ namespace WinTweaker.Engine
             if (string.Equals(id, "privacy-disable-sleep-study", StringComparison.OrdinalIgnoreCase))
             {
                 object v = store != null ? store.GetValue("HKLM", @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "SleepStudyDisabled") : null;
-                return (v != null && Convert.ToInt64(v) == 1) ? "Отключен (SleepStudyDisabled=1)" : "Активен (по умолчанию)";
+                return (v != null && Convert.ToInt64(v) == 1) ? "Đã tắt (SleepStudyDisabled=1)" : "Đang bật (mặc định)";
             }
 
             if (string.Equals(id, "misc-spotify-optimize", StringComparison.OrdinalIgnoreCase))
             {
-                if (!IsSpotifyInstalled()) return "Spotify не установлен";
-                return CheckSpotifyConfigInDir(GetSpotifyAppDataDir()) == TweakStatus.Enabled ? "Оптимизирован (prefs)" : "Стандартный профиль";
+                if (!IsSpotifyInstalled()) return "Chưa cài đặt Spotify";
+                return CheckSpotifyConfigInDir(GetSpotifyAppDataDir()) == TweakStatus.Enabled ? "Đã tối ưu (prefs)" : "Cấu hình mặc định";
             }
 
             if (string.Equals(id, "misc-vscode-disable-telemetry", StringComparison.OrdinalIgnoreCase))
             {
                 string[] dirs = GetInstalledVSCodeUserDirs();
-                if (dirs.Length == 0) return "VS Code / VSCodium не установлен";
-                return CheckVSCodeConfigInDir(dirs[0]) == TweakStatus.Enabled ? "Телеметрия отключена (settings.json)" : "Настройки по умолчанию";
+                if (dirs.Length == 0) return "Chưa cài đặt VS Code / VSCodium";
+                return CheckVSCodeConfigInDir(dirs[0]) == TweakStatus.Enabled ? "Đã tắt Telemetry (settings.json)" : "Thiết lập mặc định";
             }
 
             if (string.Equals(id, "misc-lghub-toggle-services", StringComparison.OrdinalIgnoreCase))
             {
                 TweakStatus s = CheckLghubToggleStatus(store);
-                if (s == TweakStatus.Unavailable) return "Logitech G HUB не установлен";
-                return s == TweakStatus.Enabled ? "Фоновые службы и драйверы отключены" : "Службы G HUB активны";
+                if (s == TweakStatus.Unavailable) return "Chưa cài đặt Logitech G HUB";
+                return s == TweakStatus.Enabled ? "Đã tắt dịch vụ nền & driver" : "Dịch vụ G HUB đang chạy";
             }
 
             if (string.Equals(id, "peripheral-steelseries-disable-sonar", StringComparison.OrdinalIgnoreCase))
             {
                 TweakStatus s = CheckSteelSeriesStatus(store);
-                if (s == TweakStatus.Unavailable) return "SteelSeries GG не установлен";
-                return s == TweakStatus.Enabled ? "Sonar и фоновые службы отключены" : "Службы Sonar активны";
+                if (s == TweakStatus.Unavailable) return "Chưa cài đặt SteelSeries GG";
+                return s == TweakStatus.Enabled ? "Đã tắt Sonar & dịch vụ nền" : "Dịch vụ Sonar đang chạy";
             }
 
             if (tweak.registry != null && tweak.registry.Count > 0 && store != null)
@@ -1791,7 +1791,7 @@ namespace WinTweaker.Engine
                 List<string> paths = ResolveTargetPaths(tweak, act, isRealMode);
                 if (paths.Count == 0)
                 {
-                    return "Устройство не обнаружено";
+                    return "Không tìm thấy thiết bị";
                 }
                 for (int i = 0; i < paths.Count; i++)
                 {
@@ -1804,9 +1804,9 @@ namespace WinTweaker.Engine
 
             if (string.Equals(tweak.category, "steam", StringComparison.OrdinalIgnoreCase))
             {
-                return "Не задано (по умолчанию Steam)";
+                return "Chưa thiết lập (mặc định Steam)";
             }
-            return "Не задано (по умолчанию Windows)";
+            return "Chưa thiết lập (mặc định Windows)";
         }
 
         private static string FormatDisplayObject(object val)
@@ -1873,7 +1873,7 @@ namespace WinTweaker.Engine
         private static TweakStatus CheckBcdStatus(string id, out string liveDisplay)
         {
             string enumText = GetBcdCurrentEnum();
-            liveDisplay = "По умолчанию Windows";
+            liveDisplay = "Mặc định Windows";
             if (string.IsNullOrEmpty(enumText)) return TweakStatus.Unknown;
 
             if (id == "system-bcd-bootux-disabled")
@@ -1921,7 +1921,7 @@ namespace WinTweaker.Engine
             if (id == "system-timer-force-tsc")
             {
                 string v = FindBcdLineValue(enumText, "useplatformclock");
-                liveDisplay = v != null ? ("useplatformclock=" + v) : "TSC (по умолчанию)";
+                liveDisplay = v != null ? ("useplatformclock=" + v) : "TSC (mặc định)";
                 return (v == null || v.Equals("No", StringComparison.OrdinalIgnoreCase) || v.Equals("False", StringComparison.OrdinalIgnoreCase))
                     ? TweakStatus.Enabled : TweakStatus.Disabled;
             }
@@ -1980,7 +1980,7 @@ namespace WinTweaker.Engine
                 rc = RunProcess("bcdedit.exe", "/set {current} disabledynamictick yes", 6000);
             }
 
-            journal.Log(rc == 0 ? "APPLY" : "ERROR", id, string.Format("Выполнение bcdedit для {0} (exit={1})", id, rc));
+            journal.Log(rc == 0 ? "APPLY" : "ERROR", id, string.Format("Thực thi bcdedit cho {0} (exit={1})", id, rc));
             return rc == 0;
         }
 
@@ -2045,7 +2045,7 @@ namespace WinTweaker.Engine
             }
 
             if (rc == 0) stateManager.RemoveSnapshot(id);
-            journal.Log(rc == 0 ? "REVERT" : "ERROR", id, string.Format("Откат bcdedit для {0} (exit={1})", id, rc));
+            journal.Log(rc == 0 ? "REVERT" : "ERROR", id, string.Format("Hoàn tác bcdedit cho {0} (exit={1})", id, rc));
             return rc == 0;
         }
 
@@ -2121,7 +2121,7 @@ namespace WinTweaker.Engine
                     {
                         if (enable) SaveCustomSnapshot(stateManager, "nvidia-on-demand-nvcpl", "nvcpl_mode", "Disabled");
                         else stateManager.RemoveSnapshot("nvidia-on-demand-nvcpl");
-                        journal.Log(enable ? "APPLY" : "REVERT", "nvidia-on-demand-nvcpl", "Выполнен nvcpl.ps1 -Action " + actionArg);
+                        journal.Log(enable ? "APPLY" : "REVERT", "nvidia-on-demand-nvcpl", "Đã chạy nvcpl.ps1 -Action " + actionArg);
                         return true;
                     }
                 }
@@ -2162,7 +2162,7 @@ namespace WinTweaker.Engine
                         RunProcess("powershell.exe", "-NoProfile -EncodedCommand " + encCmd, 10000);
                     }
                     SaveCustomSnapshot(stateManager, "nvidia-on-demand-nvcpl", "nvcpl_mode", "Disabled");
-                    journal.Log("APPLY", "nvidia-on-demand-nvcpl", "Службы NVIDIA переведены в Disabled и создан ярлык Nvcpl.lnk");
+                    journal.Log("APPLY", "nvidia-on-demand-nvcpl", "Đã chuyển dịch vụ NVIDIA sang Disabled và tạo lối tắt Nvcpl.lnk");
                     return true;
                 }
                 else
@@ -2172,13 +2172,13 @@ namespace WinTweaker.Engine
                     SetServiceStartAndControl("NVDisplay.ContainerLocalSystem", 2, true, store);
                     SetServiceStartAndControl("NvContainerLocalSystem", 2, true, store);
                     stateManager.RemoveSnapshot("nvidia-on-demand-nvcpl");
-                    journal.Log("REVERT", "nvidia-on-demand-nvcpl", "Службы NVIDIA Container возвращены в Automatic");
+                    journal.Log("REVERT", "nvidia-on-demand-nvcpl", "Đã khôi phục dịch vụ NVIDIA Container về Automatic");
                     return true;
                 }
             }
             catch (Exception ex)
             {
-                journal.Log("ERROR", "nvidia-on-demand-nvcpl", "Ошибка NVCPL On-Demand: " + ex.Message);
+                journal.Log("ERROR", "nvidia-on-demand-nvcpl", "Lỗi NVCPL On-Demand: " + ex.Message);
                 return false;
             }
         }
@@ -2368,14 +2368,14 @@ namespace WinTweaker.Engine
 
                 if (journal != null)
                 {
-                    journal.Log("APPLY", tweakId, "Очистка системы успешно выполнена: " + tweakId);
+                    journal.Log("APPLY", tweakId, "Đã dọn dẹp hệ thống thành công: " + tweakId);
                 }
             }
             catch (Exception ex)
             {
                 if (journal != null)
                 {
-                    journal.Log("ERROR", tweakId, "Ошибка очистки: " + ex.Message);
+                    journal.Log("ERROR", tweakId, "Lỗi dọn dẹp: " + ex.Message);
                 }
             }
         }
@@ -2884,7 +2884,7 @@ namespace WinTweaker.Engine
 
             if (found == 0)
             {
-                if (journal != null) journal.Log("WARN", id, "Задачи планировщика из этой группы отсутствуют в установленной редакции Windows");
+                if (journal != null) journal.Log("WARN", id, "Không có tác vụ lập lịch nào thuộc nhóm này trên phiên bản Windows hiện tại");
                 return false;
             }
 
@@ -2892,7 +2892,7 @@ namespace WinTweaker.Engine
             InvalidateCaches();
             if (journal != null)
             {
-                journal.Log("APPLY", id, string.Format("Отключены задачи планировщика ({0} из {1})", modified, found));
+                journal.Log("APPLY", id, string.Format("Đã tắt các tác vụ lập lịch ({0} / {1})", modified, found));
             }
             return modified > 0;
         }
@@ -2925,7 +2925,7 @@ namespace WinTweaker.Engine
             InvalidateCaches();
             if (journal != null)
             {
-                journal.Log("REVERT", id, string.Format("Задачи планировщика восстановлены ({0})", restored));
+                journal.Log("REVERT", id, string.Format("Đã khôi phục các tác vụ lập lịch ({0})", restored));
             }
             return true;
         }
@@ -3003,9 +3003,9 @@ namespace WinTweaker.Engine
             const string path = @"SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters";
             object val = store != null ? store.GetValue("HKLM", path, "DisabledComponents") : null;
             long num = val != null ? Convert.ToInt64(val) : -1;
-            string regText = num == 255 ? "0xFF (отключен)" : (num == 32 ? "0x20 (Prefer IPv4)" : (num >= 0 ? num.ToString() : "Не задано"));
+            string regText = num == 255 ? "0xFF (đã tắt)" : (num == 32 ? "0x20 (Prefer IPv4)" : (num >= 0 ? num.ToString() : "Chưa thiết lập"));
             bool? anyBinding = IsAnyIpv6BindingEnabled();
-            string bindText = !anyBinding.HasValue ? "адаптеры н/д" : (anyBinding.Value ? "ms_tcpip6: вкл." : "ms_tcpip6: откл.");
+            string bindText = !anyBinding.HasValue ? "card mạng N/A" : (anyBinding.Value ? "ms_tcpip6: bật" : "ms_tcpip6: tắt");
             return regText + " | " + bindText;
         }
 
@@ -3052,7 +3052,7 @@ namespace WinTweaker.Engine
             InvalidateCaches();
             if (journal != null)
             {
-                journal.Log("APPLY", "network-disable-ipv6-components", "IPv6 полностью отключен: DisabledComponents=0xFF + ms_tcpip6 отключен на адаптерах");
+                journal.Log("APPLY", "network-disable-ipv6-components", "Đã tắt hoàn toàn IPv6: DisabledComponents=0xFF + tắt ms_tcpip6 trên các card mạng");
             }
             return true;
         }
@@ -3124,7 +3124,7 @@ namespace WinTweaker.Engine
             InvalidateCaches();
             if (journal != null)
             {
-                journal.Log("REVERT", "network-disable-ipv6-components", "Настройки IPv6 (DisabledComponents и привязка ms_tcpip6) восстановлены");
+                journal.Log("REVERT", "network-disable-ipv6-components", "Đã khôi phục cài đặt IPv6 (DisabledComponents và liên kết ms_tcpip6)");
             }
             return true;
         }
@@ -3162,7 +3162,7 @@ namespace WinTweaker.Engine
 
             if (journal != null)
             {
-                journal.Log("APPLY", id, "Sleep Study отключен (SleepStudyDisabled=1, каналы WINEVT и AnalyzeSystem)");
+                journal.Log("APPLY", id, "Đã tắt Sleep Study (SleepStudyDisabled=1, kênh WINEVT và AnalyzeSystem)");
             }
             return true;
         }
@@ -3187,7 +3187,7 @@ namespace WinTweaker.Engine
             stateManager.RemoveSnapshot(id);
             if (journal != null)
             {
-                journal.Log("REVERT", id, "Учёт Sleep Study возвращён к состоянию до применения");
+                journal.Log("REVERT", id, "Đã đưa ghi nhận Sleep Study về trạng thái trước khi áp dụng");
             }
             return true;
         }
@@ -3304,7 +3304,7 @@ namespace WinTweaker.Engine
             detail = "";
             if (string.IsNullOrEmpty(spotifyDir))
             {
-                detail = "Не указан каталог Spotify";
+                detail = "Chưa chỉ định thư mục Spotify";
                 return false;
             }
             try
@@ -3330,12 +3330,12 @@ namespace WinTweaker.Engine
                         }
                     }
                 }
-                detail = string.Format("Spotify prefs обновлены (профилей: {0})", userProfilesUpdated);
+                detail = string.Format("Đã cập nhật Spotify prefs ({0} hồ sơ người dùng)", userProfilesUpdated);
                 return true;
             }
             catch (Exception ex)
             {
-                detail = "Ошибка настройки Spotify prefs: " + ex.Message;
+                detail = "Lỗi cấu hình Spotify prefs: " + ex.Message;
                 return false;
             }
         }
@@ -3345,7 +3345,7 @@ namespace WinTweaker.Engine
             detail = "";
             if (string.IsNullOrEmpty(spotifyDir) || !Directory.Exists(spotifyDir))
             {
-                detail = "Каталог Spotify не найден";
+                detail = "Không tìm thấy thư mục Spotify";
                 return false;
             }
             try
@@ -3363,12 +3363,12 @@ namespace WinTweaker.Engine
                         if (RestoreFromAxisBackup(Path.Combine(subdirs[i], "prefs"))) restoredCount++;
                     }
                 }
-                detail = string.Format("Конфигурация Spotify prefs восстановлена ({0} файл(ов))", restoredCount);
+                detail = string.Format("Đã khôi phục cấu hình Spotify prefs ({0} tệp)", restoredCount);
                 return true;
             }
             catch (Exception ex)
             {
-                detail = "Ошибка отката Spotify prefs: " + ex.Message;
+                detail = "Lỗi hoàn tác Spotify prefs: " + ex.Message;
                 return false;
             }
         }
@@ -3518,7 +3518,7 @@ namespace WinTweaker.Engine
             detail = "";
             if (string.IsNullOrEmpty(userDir))
             {
-                detail = "Не указан путь профиля VS Code";
+                detail = "Chưa chỉ định đường dẫn hồ sơ VS Code";
                 return false;
             }
             try
@@ -3550,12 +3550,12 @@ namespace WinTweaker.Engine
 
                 string serialized = FormatJsonDictionary(dict);
                 File.WriteAllText(settingsPath, serialized, new UTF8Encoding(false));
-                detail = "Обновлён файл " + settingsPath;
+                detail = "Đã cập nhật tệp " + settingsPath;
                 return true;
             }
             catch (Exception ex)
             {
-                detail = "Ошибка записи settings.json: " + ex.Message;
+                detail = "Lỗi ghi settings.json: " + ex.Message;
                 return false;
             }
         }
@@ -3565,7 +3565,7 @@ namespace WinTweaker.Engine
             detail = "";
             if (string.IsNullOrEmpty(userDir))
             {
-                detail = "Не указан путь профиля VS Code";
+                detail = "Chưa chỉ định đường dẫn hồ sơ VS Code";
                 return false;
             }
             try
@@ -3573,7 +3573,7 @@ namespace WinTweaker.Engine
                 string settingsPath = Path.Combine(userDir, "settings.json");
                 if (RestoreFromAxisBackup(settingsPath))
                 {
-                    detail = "Восстановлен settings.json из резервной копии";
+                    detail = "Đã khôi phục settings.json từ bản sao lưu";
                     return true;
                 }
                 if (File.Exists(settingsPath))
@@ -3589,12 +3589,12 @@ namespace WinTweaker.Engine
                         File.WriteAllText(settingsPath, FormatJsonDictionary(dict), new UTF8Encoding(false));
                     }
                 }
-                detail = "Удалены добавленные параметры телеметрии VS Code";
+                detail = "Đã xóa các tham số thu thập dữ liệu VS Code đã thêm";
                 return true;
             }
             catch (Exception ex)
             {
-                detail = "Ошибка отката settings.json: " + ex.Message;
+                detail = "Lỗi hoàn tác settings.json: " + ex.Message;
                 return false;
             }
         }
@@ -3604,7 +3604,7 @@ namespace WinTweaker.Engine
             string[] dirs = GetInstalledVSCodeUserDirs();
             if (dirs.Length == 0)
             {
-                if (journal != null) journal.Log("WARN", id, "VS Code / VSCodium не установлен");
+                if (journal != null) journal.Log("WARN", id, "Chưa cài đặt VS Code / VSCodium");
                 return false;
             }
             bool anyOk = false;
@@ -3788,7 +3788,7 @@ namespace WinTweaker.Engine
                     }
                 }
                 stateManager.SaveSnapshotIfAbsent(id, snap);
-                if (journal != null) journal.Log("APPLY", id, appLabel + ": службы отключены (Start=4) и автозапуск удалён");
+                if (journal != null) journal.Log("APPLY", id, appLabel + ": đã tắt dịch vụ (Start=4) và xóa khỏi khởi động cùng Windows");
                 return true;
             }
             else
@@ -3814,7 +3814,7 @@ namespace WinTweaker.Engine
                     }
                 }
                 stateManager.RemoveSnapshot(id);
-                if (journal != null) journal.Log("REVERT", id, appLabel + ": параметры служб и автозапуска восстановлены");
+                if (journal != null) journal.Log("REVERT", id, appLabel + ": đã khôi phục tham số dịch vụ và khởi động cùng Windows");
                 return true;
             }
         }

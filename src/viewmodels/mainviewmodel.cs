@@ -102,6 +102,11 @@ namespace WinTweaker.ViewModels
         private readonly ObservableCollection<JournalEntry> _recentJournalEntries;
         private readonly ObservableCollection<HistoryItemViewModel> _historyItems;
         private readonly ObservableCollection<SortOptionItem> _sortOptions;
+        private readonly ObservableCollection<HealthCheckItem> _healthChecks;
+        private HardwareProfile _hardwareProfile;
+        private string _hardwareProfileSummary;
+        private string _healthSummaryText;
+        private bool _isTogglingHealth;
 
         private NavigationItemViewModel _selectedNavItem;
         private CategoryItemViewModel _selectedCategory;
@@ -116,6 +121,8 @@ namespace WinTweaker.ViewModels
         private string _searchSummaryText;
         private string _statusNotification;
         private bool _isRealMode;
+        private bool _isSafeGuardEnabled = true;
+        private bool _hideProtectedTweaks = true;
 
         private double _sidebarWidth;
         private bool _isSidebarExpanded;
@@ -171,17 +178,17 @@ namespace WinTweaker.ViewModels
         private string _chartTitle;
         private bool _isChartAutoScale = true;
         private double _chartYMax = 16.0;
-        private string _chartScaleButtonText = "Авто · 16%";
+        private string _chartScaleButtonText = "Tự động · 16%";
         private string _chartYLabel100 = "16%";
-        private string _chartYLabel75 = "12%";
-        private string _chartYLabel50 = "8%";
-        private string _chartYLabel25 = "4%";
-        private string _chartTimeStartLabel = "-60с";
-        private string _chartTimeQuarterLabel = "-45с";
-        private string _chartTimeMidLabel = "-30с";
-        private string _chartTimeThreeQuarterLabel = "-15с";
-        private string _cpuLegendText = "ЦП";
-        private string _ramLegendText = "ОЗУ";
+        private string _chartYLabel75 = "75%";
+        private string _chartYLabel50 = "50%";
+        private string _chartYLabel25 = "25%";
+        private string _chartTimeStartLabel = "-60s";
+        private string _chartTimeQuarterLabel = "-45s";
+        private string _chartTimeMidLabel = "-30s";
+        private string _chartTimeThreeQuarterLabel = "-15s";
+        private string _cpuLegendText = "CPU";
+        private string _ramLegendText = "RAM";
         private string _gpuLegendText = "GPU";
         private double _cpuDotLeft;
         private double _cpuDotTop;
@@ -396,6 +403,7 @@ namespace WinTweaker.ViewModels
                 this.OnPropertyChanged("IsFilterDisabled");
                 this.OnPropertyChanged("IsFilterNeedsReview");
                 this.OnPropertyChanged("IsFilterRecommended");
+                this.OnPropertyChanged("IsFilterProtected");
                 this.ApplyFilter();
                 this.OnPropertyChanged("HasNoSearchResults");
             }
@@ -429,6 +437,12 @@ namespace WinTweaker.ViewModels
         {
             get { return this._filterSegment == 4; }
             set { if (value) this.FilterSegment = 4; }
+        }
+
+        public bool IsFilterProtected
+        {
+            get { return this._filterSegment == 5; }
+            set { if (value) this.FilterSegment = 5; }
         }
 
         public ObservableCollection<SortOptionItem> SortOptions
@@ -540,13 +554,13 @@ namespace WinTweaker.ViewModels
         {
             get
             {
-                if (string.Equals(this._systemRestoreStatus, "Включена", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(this._systemRestoreStatus, "Đang bật", StringComparison.OrdinalIgnoreCase))
                 {
                     return Application.Current != null && Application.Current.Resources.Contains("SuccessBrush")
                         ? (Brush)Application.Current.Resources["SuccessBrush"]
                         : Brushes.Green;
                 }
-                if (string.Equals(this._systemRestoreStatus, "Отключена", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(this._systemRestoreStatus, "Đã tắt", StringComparison.OrdinalIgnoreCase))
                 {
                     return Application.Current != null && Application.Current.Resources.Contains("WarningBrush")
                         ? (Brush)Application.Current.Resources["WarningBrush"]
@@ -577,7 +591,7 @@ namespace WinTweaker.ViewModels
             get
             {
                 int count = this._stateManager != null ? this._stateManager.SnapshotCount : 0;
-                return string.Format("{0} снимков параметров", count);
+                return string.Format("{0} ảnh chụp tham số", count);
             }
         }
 
@@ -625,6 +639,10 @@ namespace WinTweaker.ViewModels
         public string SegmentDisabledText { get; private set; }
         public string SegmentNeedsReviewText { get; private set; }
         public string SegmentRecommendedText { get; private set; }
+        public string SegmentProtectedText { get; private set; }
+        public ObservableCollection<HealthCheckItem> HealthChecks { get { return this._healthChecks; } }
+        public string HardwareProfileSummary { get { return this._hardwareProfileSummary; } }
+        public string HealthSummaryText { get { return this._healthSummaryText; } }
         public string TweaksTotalText { get; private set; }
         public int RecommendedTotalCount { get; private set; }
         public int RecommendedAppliedCount { get; private set; }
@@ -632,6 +650,58 @@ namespace WinTweaker.ViewModels
         public int SelectedBatchCount { get; private set; }
         public int VisibleUnappliedCount { get; private set; }
         public int RevertableCount { get; private set; }
+        public int ProtectedTweaksCount { get; private set; }
+        public int SafeTweaksCount { get; private set; }
+        public int SafeGamingRemainingCount { get; private set; }
+        public string SafeGuardSummaryText { get; private set; }
+
+        public bool IsSafeGuardEnabled
+        {
+            get { return this._isSafeGuardEnabled; }
+            set
+            {
+                if (this._isSafeGuardEnabled != value)
+                {
+                    this._isSafeGuardEnabled = value;
+                    if (this._engine != null)
+                    {
+                        this._engine.EnforceSafeGuard = value;
+                    }
+                    for (int i = 0; i < this._allTweaks.Count; i++)
+                    {
+                        this._allTweaks[i].RefreshSafeGuardState();
+                    }
+                    this.OnPropertyChanged("IsSafeGuardEnabled");
+                    this.ApplyFilter();
+                    this.UpdateSummary();
+                }
+            }
+        }
+
+        public bool HideProtectedTweaks
+        {
+            get { return this._hideProtectedTweaks; }
+            set
+            {
+                if (this._hideProtectedTweaks != value)
+                {
+                    this._hideProtectedTweaks = value;
+                    this.OnPropertyChanged("HideProtectedTweaks");
+                    this.ApplyFilter();
+                    this.UpdateSummary();
+                }
+            }
+        }
+
+        public string SafeGamingButtonText
+        {
+            get
+            {
+                return this.SafeGamingRemainingCount > 0
+                    ? string.Format("Gaming An Toàn ({0})", this.SafeGamingRemainingCount)
+                    : "Gaming An Toàn (✓)";
+            }
+        }
         public bool HasSelectedForBatch { get { return this.SelectedBatchCount > 0; } }
         public bool CanContextApply { get { return this.SelectedBatchCount > 0 || this.VisibleUnappliedCount > 0; } }
         public string RecommendedBatchButtonText
@@ -639,8 +709,8 @@ namespace WinTweaker.ViewModels
             get
             {
                 return this.RecommendedRemainingCount > 0
-                    ? string.Format("Применить рекомендуемые ({0})", this.RecommendedRemainingCount)
-                    : string.Format("Рекомендуемые ({0}/{0} ✓)", this.RecommendedTotalCount);
+                    ? string.Format("Áp dụng khuyến nghị ({0})", this.RecommendedRemainingCount)
+                    : string.Format("Khuyến nghị ({0}/{0} ✓)", this.RecommendedTotalCount);
             }
         }
         public string ContextApplyButtonText
@@ -648,11 +718,11 @@ namespace WinTweaker.ViewModels
             get
             {
                 if (this.SelectedBatchCount > 0)
-                    return string.Format("Применить выбранные ({0})", this.SelectedBatchCount);
+                    return string.Format("Áp dụng đã chọn ({0})", this.SelectedBatchCount);
                 string catId = (this._selectedCategory != null) ? this._selectedCategory.Id : "all";
                 if (string.Equals(catId, "all", StringComparison.OrdinalIgnoreCase))
-                    return string.Format("Применить все ({0})", this.VisibleUnappliedCount);
-                return string.Format("Применить раздел ({0})", this.VisibleUnappliedCount);
+                    return string.Format("Áp dụng tất cả ({0})", this.VisibleUnappliedCount);
+                return string.Format("Áp dụng mục này ({0})", this.VisibleUnappliedCount);
             }
         }
         public string ContextApplyToolTip
@@ -660,17 +730,17 @@ namespace WinTweaker.ViewModels
             get
             {
                 if (this.SelectedBatchCount > 0)
-                    return "Применить отмеченные галочками твики с проверкой рисков и конфликтов";
-                return "Применить все неприменённые переключатели в текущем открытом списке (с защитной проверкой рисков)";
+                    return "Áp dụng các tinh chỉnh đã đánh dấu kèm kiểm tra rủi ro và xung đột";
+                return "Áp dụng tất cả công tắc chưa bật trong danh sách hiện tại (có kiểm tra bảo vệ rủi ro)";
             }
         }
         public string RevertAllButtonText
         {
-            get { return this.RevertableCount > 0 ? string.Format("Откатить все ({0})", this.RevertableCount) : "Откатить все"; }
+            get { return this.RevertableCount > 0 ? string.Format("Hoàn tác tất cả ({0})", this.RevertableCount) : "Hoàn tác tất cả"; }
         }
         public string AppVersionDisplay { get { return "v3.4.0 • 2026"; } }
-        public string DatabaseStatsDisplay { get { return string.Format("{0} твиков • 12 категорий", this.TotalTweaksCount); } }
-        public string EngineSummaryFooterText { get { return string.Format("AXIS Engine v3.4 • {0} твиков, изолированные снимки state.json и прямой WinAPI без внешних зависимостей.", this.TotalTweaksCount); } }
+        public string DatabaseStatsDisplay { get { return string.Format("{0} tinh chỉnh • 12 danh mục", this.TotalTweaksCount); } }
+        public string EngineSummaryFooterText { get { return string.Format("truongphatcom Engine v3.4 • {0} tinh chỉnh, ảnh chụp state.json riêng biệt và WinAPI trực tiếp không phụ thuộc ngoài.", this.TotalTweaksCount); } }
 
         public bool CanApplyRecommended
         {
@@ -693,13 +763,13 @@ namespace WinTweaker.ViewModels
         {
             get
             {
-                return this.CanApplyRecommended ? "Применить все рекомендуемые твики" : "Пресеты пока не заданы";
+                return this.CanApplyRecommended ? "Áp dụng tất cả tinh chỉnh khuyến nghị" : "Chưa có cấu hình mẫu";
             }
         }
 
         public bool IsTempAvailable
         {
-            get { return !string.IsNullOrEmpty(this._tempDisplay) && this._tempDisplay != "Нет данных"; }
+            get { return !string.IsNullOrEmpty(this._tempDisplay) && this._tempDisplay != "Không có dữ liệu"; }
         }
 
         private bool _isCollectingData = true;
@@ -761,12 +831,12 @@ namespace WinTweaker.ViewModels
 
         public string ModePillText
         {
-            get { return this._isRealMode ? "Активный режим" : "Тестовый режим"; }
+            get { return this._isRealMode ? "Chế độ thực tế" : "Chế độ thử nghiệm"; }
         }
 
         public string AdminPillText
         {
-            get { return IsUserAdmin() ? "Права: администратор" : "Права: обычные"; }
+            get { return IsUserAdmin() ? "Quyền: Quản trị viên" : "Quyền: Người dùng"; }
         }
 
         public string BannerText
@@ -786,7 +856,7 @@ namespace WinTweaker.ViewModels
 
         public string ThemeButtonText
         {
-            get { return this._isDarkTheme ? "Светлая тема" : "Тёмная тема"; }
+            get { return this._isDarkTheme ? "Giao diện sáng" : "Giao diện tối"; }
         }
 
         // Overview Metric Properties
@@ -1179,7 +1249,7 @@ namespace WinTweaker.ViewModels
 
         public string EngineModeDisplay
         {
-            get { return this._isRealMode ? "Активен" : "Тестовый режим"; }
+            get { return this._isRealMode ? "Hoạt động" : "Thử nghiệm"; }
         }
 
         public string JournalCountDisplay
@@ -1187,7 +1257,7 @@ namespace WinTweaker.ViewModels
             get
             {
                 int cnt = this._journalManager != null ? this._journalManager.Entries.Count : this._journalEntries.Count;
-                return string.Format("{0} записей", cnt);
+                return string.Format("{0} bản ghi", cnt);
             }
         }
 
@@ -1200,7 +1270,7 @@ namespace WinTweaker.ViewModels
 
         public string GameModeStatusSummary
         {
-            get { return this._gameModeState != null ? this._gameModeState.StatusSummary : "Game Mode: Ожидание"; }
+            get { return this._gameModeState != null ? this._gameModeState.StatusSummary : "Game Mode: Đang chờ"; }
         }
 
         public string GameModeShortStatus
@@ -1208,7 +1278,7 @@ namespace WinTweaker.ViewModels
             get
             {
                 string raw = this.GameModeStatusSummary;
-                if (string.IsNullOrEmpty(raw)) return "Ожидание";
+                if (string.IsNullOrEmpty(raw)) return "Đang chờ";
                 if (raw.StartsWith("Game Mode: ", StringComparison.OrdinalIgnoreCase))
                 {
                     return raw.Substring("Game Mode: ".Length);
@@ -1219,7 +1289,7 @@ namespace WinTweaker.ViewModels
 
         public string GameModeActiveGameDisplay
         {
-            get { return this._gameModeState != null ? this._gameModeState.ActiveGameProcessName : "Отсутствует"; }
+            get { return this._gameModeState != null ? this._gameModeState.ActiveGameProcessName : "Không có"; }
         }
 
         public string GameModePowerProfileDisplay
@@ -1227,8 +1297,8 @@ namespace WinTweaker.ViewModels
             get
             {
                 if (this._gameModeState == null) return "—";
-                if (this._gameModeState.PowerProfileLowValue == 3) return "3 (Активен)";
-                if (this._gameModeState.PowerProfileLowValue == 1) return "1 (Неактивен)";
+                if (this._gameModeState.PowerProfileLowValue == 3) return "3 (Đang bật)";
+                if (this._gameModeState.PowerProfileLowValue == 1) return "1 (Không hoạt động)";
                 return this._gameModeState.PowerProfileLowValue.ToString();
             }
         }
@@ -1271,7 +1341,7 @@ namespace WinTweaker.ViewModels
 
         public string AttentionSummary
         {
-            get { return string.Format("{0} твиков требуют внимания", this.AttentionCount); }
+            get { return string.Format("{0} tinh chỉnh cần lưu ý", this.AttentionCount); }
         }
 
         // Settings Properties
@@ -1346,6 +1416,7 @@ namespace WinTweaker.ViewModels
         public ICommand ToggleThemeCommand { get; private set; }
         public ICommand ApplySelectedCommand { get; private set; }
         public ICommand ApplyAllRecommendedCommand { get; private set; }
+        public ICommand ApplySafeGamingPresetCommand { get; private set; }
         public ICommand RevertAllCommand { get; private set; }
         public ICommand SelectAllVisibleCommand { get; private set; }
         public ICommand ClearSelectionCommand { get; private set; }
@@ -1359,6 +1430,11 @@ namespace WinTweaker.ViewModels
         public ICommand ClearSearchCommand { get; private set; }
         public ICommand CopySpecsCommand { get; private set; }
         public ICommand OpenUrlCommand { get; private set; }
+        public ICommand RefreshHealthCheckCommand { get; private set; }
+        public ICommand ToggleHealthItemCommand { get; private set; }
+        public ICommand ShowHealthCheckOverviewCommand { get; private set; }
+        public ICommand OpenLogFolderCommand { get; private set; }
+        public ICommand CheckUpdateCommand { get; private set; }
 
         public event Action<bool> ThemeChanged;
 
@@ -1381,12 +1457,15 @@ namespace WinTweaker.ViewModels
             this._journalEntries = new ObservableCollection<JournalEntry>();
             this._recentJournalEntries = new ObservableCollection<JournalEntry>();
             this._historyItems = new ObservableCollection<HistoryItemViewModel>();
+            this._healthChecks = new ObservableCollection<HealthCheckItem>();
+            this._hardwareProfileSummary = "Đang nhận diện phần cứng...";
+            this._healthSummaryText = "Đang kiểm tra...";
 
             this._sortOptions = new ObservableCollection<SortOptionItem>();
-            this._sortOptions.Add(new SortOptionItem(0, "По источнику"));
-            this._sortOptions.Add(new SortOptionItem(1, "По названию А-Я"));
-            this._sortOptions.Add(new SortOptionItem(2, "Сначала включённые"));
-            this._sortOptions.Add(new SortOptionItem(3, "По риску"));
+            this._sortOptions.Add(new SortOptionItem(0, "Theo nguồn"));
+            this._sortOptions.Add(new SortOptionItem(1, "Theo tên A-Z"));
+            this._sortOptions.Add(new SortOptionItem(2, "Đang bật trước"));
+            this._sortOptions.Add(new SortOptionItem(3, "Theo mức rủi ro"));
             this._selectedSortOption = this._sortOptions[0];
 
             this._isGrouped = true;
@@ -1402,16 +1481,16 @@ namespace WinTweaker.ViewModels
 
             this._cpuTempDisplay = "";
             this._gpuLoadDisplay = "0%";
-            this._gpuDetailDisplay = "Опрос видеокарты...";
+            this._gpuDetailDisplay = "Đang đọc thông số GPU...";
             this._ramPercentBadge = "0%";
-            this._diskActivityDisplay = "Опрос...";
+            this._diskActivityDisplay = "Đang đọc...";
             this._diskSpaceDisplay = "—";
-            this._networkRateDisplay = "↓ 0 КБ/с  ↑ 0 КБ/с";
-            this._networkDetailDisplay = "Активный канал";
+            this._networkRateDisplay = "↓ 0 KB/s  ↑ 0 KB/s";
+            this._networkDetailDisplay = "Kết nối đang hoạt động";
             this._uptimeDisplay = "—";
             this._processCountDisplay = "—";
-            this._lastUpdatedDisplay = "Ожидание...";
-            this._lastDiagnosticSummary = "Оценка конфигурации...";
+            this._lastUpdatedDisplay = "Đang chờ...";
+            this._lastDiagnosticSummary = "Đang đánh giá cấu hình...";
 
             // CollectionViewSource for grouped list
             this._filteredTweaksView = CollectionViewSource.GetDefaultView(this._filteredTweaks);
@@ -1423,6 +1502,7 @@ namespace WinTweaker.ViewModels
             this.ToggleChartScaleCommand = new RelayCommand(this.OnToggleChartScale);
             this.ApplySelectedCommand = new RelayCommand(this.OnApplySelected);
             this.ApplyAllRecommendedCommand = new RelayCommand(this.OnApplyAllRecommended);
+            this.ApplySafeGamingPresetCommand = new RelayCommand(this.OnApplySafeGamingPreset);
             this.RevertAllCommand = new RelayCommand(this.OnRevertAll);
             this.SelectAllVisibleCommand = new RelayCommand(this.OnSelectAllVisible);
             this.ClearSelectionCommand = new RelayCommand(this.OnClearSelection);
@@ -1436,6 +1516,11 @@ namespace WinTweaker.ViewModels
             this.ClearSearchCommand = new RelayCommand(this.OnClearSearch);
             this.CopySpecsCommand = new RelayCommand(this.OnCopySpecs);
             this.OpenUrlCommand = new RelayCommand(this.OnOpenUrl);
+            this.RefreshHealthCheckCommand = new RelayCommand(this.OnRefreshHealthCheck);
+            this.ToggleHealthItemCommand = new RelayCommand(this.OnToggleHealthItem);
+            this.ShowHealthCheckOverviewCommand = new RelayCommand(this.OnShowHealthCheckOverview);
+            this.OpenLogFolderCommand = new RelayCommand(this.OnOpenLogFolder);
+            this.CheckUpdateCommand = new RelayCommand(this.OnCheckUpdate);
             this.CreateRestorePointCommand = new RelayCommand(this.OnCreateRestorePoint);
             this.OpenSystemProtectionCommand = new RelayCommand(this.OnOpenSystemProtection);
             this.EnableSystemRestoreCommand = new RelayCommand(this.OnEnableSystemRestore);
@@ -1528,6 +1613,7 @@ namespace WinTweaker.ViewModels
                 stateManager: this._stateManager);
 
             this._engine = new TweakEngine(store, this._stateManager, this._journalManager, this._isRealMode, this._restorePointManager);
+            this._engine.EnforceSafeGuard = this._isSafeGuardEnabled;
             this._systemInfoService = new SystemInfoService();
             this._gameModeWnfService = new GameModeWnfService();
             this._gameModeState = new GameModeState();
@@ -1547,28 +1633,28 @@ namespace WinTweaker.ViewModels
         {
             int jCount = this._journalManager != null ? this._journalManager.Entries.Count : this._journalEntries.Count;
             this._navItems.Clear();
-            this._navItems.Add(new NavigationItemViewModel("overview", "Обзор", "\uE80F"));
-            this._navItems.Add(new NavigationItemViewModel("tweaks", "Твики", "\uE74C", 0));
-            this._navItems.Add(new NavigationItemViewModel("journal", "Журнал", "\uE7C3", jCount));
-            this._navItems.Add(new NavigationItemViewModel("history", "История", "\uE81C", this._historyItems.Count));
-            this._navItems.Add(new NavigationItemViewModel("settings", "Настройки", "\uE713"));
-            this._navItems.Add(new NavigationItemViewModel("about", "О программе", "\uE946"));
+            this._navItems.Add(new NavigationItemViewModel("overview", "Tổng quan", "\uE80F"));
+            this._navItems.Add(new NavigationItemViewModel("tweaks", "Tinh chỉnh", "\uE74C", 0));
+            this._navItems.Add(new NavigationItemViewModel("journal", "Nhật ký", "\uE7C3", jCount));
+            this._navItems.Add(new NavigationItemViewModel("history", "Lịch sử", "\uE81C", this._historyItems.Count));
+            this._navItems.Add(new NavigationItemViewModel("settings", "Cài đặt", "\uE713"));
+            this._navItems.Add(new NavigationItemViewModel("about", "Giới thiệu", "\uE946"));
         }
 
         private void InitializeSystemSpecs()
         {
             this.CpuDisplay = "0%";
-            this.CpuStatus = string.Format("{0} потоков", Environment.ProcessorCount);
-            this.RamDisplay = "0 ГБ";
-            this.RamStatus = "0 ГБ";
+            this.CpuStatus = string.Format("{0} luồng", Environment.ProcessorCount);
+            this.RamDisplay = "0 GB";
+            this.RamStatus = "0 GB";
             this.PingDisplay = "—";
-            this.PingStatus = "Измерение...";
-            this.TempDisplay = "Нет данных";
-            this.TempStatus = "Опрос датчика...";
+            this.PingStatus = "Đang đo...";
+            this.TempDisplay = "Không có dữ liệu";
+            this.TempStatus = "Đang đọc cảm biến...";
             this.TweaksDisplay = "0";
             this.TweaksStatus = "";
             this.TweaksTotalText = "";
-            this.ChartTitle = "Загрузка системы";
+            this.ChartTitle = "Mức tải hệ thống";
             this.IsCollectingData = true;
 
             // Быстрый синхронный опрос спецификаций, памяти и температуры GPU
@@ -1585,6 +1671,7 @@ namespace WinTweaker.ViewModels
 
                 if (this._isRealMode)
                 {
+                    TelemetryService.SendEventAsync("startup", 0, specs);
                     SystemMetrics instant = this._systemInfoService.CollectInstantStartupSnapshot(this._pingCustomHost);
                     this.UpdateLiveMetricsUI(instant);
                 }
@@ -1597,6 +1684,7 @@ namespace WinTweaker.ViewModels
             catch { }
 
             this.UpdateRestorePointStatus();
+            this.RefreshHealthChecks();
             this.RefreshNativeKernelDiagnostics();
             if (this._isRealMode)
             {
@@ -1606,8 +1694,8 @@ namespace WinTweaker.ViewModels
 
         private void RefreshNativeKernelDiagnostics()
         {
-            this.HagsStatusText = "Нет данных";
-            this.FlipQueueStatusText = "Нет данных";
+            this.HagsStatusText = "Không có dữ liệu";
+            this.FlipQueueStatusText = "Không có dữ liệu";
             this.MmcssRespText = "—";
             this.MmcssThrottlingText = "—";
             this.MmcssTasksText = "—";
@@ -1638,7 +1726,7 @@ namespace WinTweaker.ViewModels
                     }
                     this.MmcssRespText = "Resp " + rawResp;
                     this.MmcssThrottlingText = string.IsNullOrEmpty(mState.NetworkThrottlingDisplay) ? "—" : mState.NetworkThrottlingDisplay;
-                    this.MmcssTasksText = string.Format("{0} задач", mState.AvailableTasksCount);
+                    this.MmcssTasksText = string.Format("{0} tác vụ", mState.AvailableTasksCount);
                 }
             }
             catch { }
@@ -1663,26 +1751,26 @@ namespace WinTweaker.ViewModels
             try
             {
                 string summary = string.Format(
-                    "AXIS 2.0 — Конфигурация системы\r\n" +
-                    "Процессор: {0}\r\n" +
-                    "Мат. плата: {1}\r\n" +
-                    "Видеокарта: {2}\r\n" +
-                    "Память: {3}\r\n" +
-                    "Диски: {4}\r\n" +
-                    "ОС: {5}\r\n" +
+                    "truongphatcom — Cấu hình hệ thống\r\n" +
+                    "Vi xử lý: {0}\r\n" +
+                    "Bo mạch chủ: {1}\r\n" +
+                    "Card đồ họa: {2}\r\n" +
+                    "RAM: {3}\r\n" +
+                    "Ổ cứng: {4}\r\n" +
+                    "HĐH: {5}\r\n" +
                     "HAGS: {6} | Flip Queue: {7}\r\n" +
                     "MMCSS Resp: {8} | NDIS Throttling: {9}\r\n" +
-                    "Активных твиков: {10} из {11} ({12})",
+                    "Tinh chỉnh đang bật: {10} / {11} ({12})",
                     this.CpuSpec, this.MotherboardSpec, this.GpuSpec, this.RamSpec,
                     this.DisksSpec, this.OsSpec, this.HagsStatusText, this.FlipQueueStatusText,
                     this.MmcssRespText, this.MmcssThrottlingText,
                     this.EnabledTweaksCount, this.TotalTweaksCount, this.OptimizationPercentText);
                 Clipboard.SetText(summary);
-                this.CopySpecsFeedback = "Скопировано!";
+                this.CopySpecsFeedback = "Đã sao chép!";
             }
             catch
             {
-                this.CopySpecsFeedback = "Ошибка буфера";
+                this.CopySpecsFeedback = "Lỗi khay nhớ tạm";
             }
         }
 
@@ -1702,16 +1790,184 @@ namespace WinTweaker.ViewModels
             catch { }
         }
 
+        private void OnRefreshHealthCheck(object parameter)
+        {
+            this.RefreshHealthChecks();
+            this.StatusNotification = "Đã cập nhật kiểm tra sức khỏe Anti-Cheat & Windows.";
+        }
+
+        private async void OnToggleHealthItem(object parameter)
+        {
+            if (this._isTogglingHealth) return;
+            HealthCheckItem item = parameter as HealthCheckItem;
+            if (item == null || !item.CanToggle) return;
+
+            this._isTogglingHealth = true;
+            try
+            {
+                bool targetEnable = !item.IsHealthy;
+                if (!this._isRealMode)
+                {
+                    string simMsg = string.Format("[Chế độ thử nghiệm] Sẽ {0} mục '{1}'.",
+                        targetEnable ? "bật lại" : "tắt", item.Name);
+                    this.StatusNotification = simMsg;
+                    if (this._journalManager != null) this._journalManager.Log("INFO", "health-" + item.Key, simMsg);
+                    this.UpdateRecentJournal();
+                    return;
+                }
+
+                this.StatusNotification = string.Format("Đang {0} {1}...", targetEnable ? "bật lại" : "tắt", item.Name);
+                string resultMsg = "";
+                bool ok = false;
+
+                await Task.Run(() =>
+                {
+                    ok = SystemHealthService.ToggleHealthItem(item.Key, targetEnable, out resultMsg);
+                });
+
+                if (this._journalManager != null)
+                {
+                    this._journalManager.Log(ok ? "APPLY" : "WARN", "health-" + item.Key, resultMsg);
+                }
+
+                this.RefreshHealthChecks();
+                this.UpdateRestorePointStatus();
+                this.UpdateRecentJournal();
+                this.StatusNotification = resultMsg;
+
+                if (!ok)
+                {
+                    WinTweaker.UI.AxisDialogWindow.ShowWarning(item.Name, resultMsg, "Cần quyền quản trị hoặc bảo vệ Windows");
+                }
+            }
+            finally
+            {
+                this._isTogglingHealth = false;
+            }
+        }
+
+        private void OnShowHealthCheckOverview(object parameter)
+        {
+            this.RefreshHealthChecks();
+            for (int n = 0; n < this._navItems.Count; n++)
+            {
+                if (this._navItems[n].Id == "overview")
+                {
+                    this.SelectedNavItem = this._navItems[n];
+                    break;
+                }
+            }
+        }
+
+        private void OnOpenLogFolder(object parameter)
+        {
+            try
+            {
+                string folder = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                    "Tweaker");
+                if (!Directory.Exists(folder))
+                {
+                    Directory.CreateDirectory(folder);
+                }
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = folder,
+                    UseShellExecute = true
+                });
+            }
+            catch { }
+        }
+
+        private async void OnCheckUpdate(object parameter)
+        {
+            this.StatusNotification = "Đang kiểm tra bản mới trên GitHub...";
+            string latestTag = "";
+            string releaseUrl = "";
+            string err = "";
+            bool ok = false;
+
+            await Task.Run(() =>
+            {
+                ok = TelemetryService.CheckLatestRelease(out latestTag, out releaseUrl, out err);
+            });
+
+            if (!ok)
+            {
+                this.StatusNotification = err;
+                WinTweaker.UI.AxisDialogWindow.ShowWarning("Kiểm tra cập nhật", err, "GitHub Releases");
+                return;
+            }
+
+            bool isNewer = false;
+            try
+            {
+                Version cur = new Version(TelemetryService.AppVersion);
+                Version lat = new Version(latestTag.TrimStart('v', 'V'));
+                isNewer = lat > cur;
+            }
+            catch
+            {
+                isNewer = !string.Equals(latestTag.TrimStart('v', 'V'), TelemetryService.AppVersion, StringComparison.OrdinalIgnoreCase);
+            }
+
+            if (isNewer)
+            {
+                this.StatusNotification = "Có bản mới: " + latestTag;
+                if (WinTweaker.UI.AxisDialogWindow.ShowConfirm(
+                    "Có bản cập nhật mới",
+                    string.Format("Phiên bản mới {0} (đang dùng v{1})", latestTag, TelemetryService.AppVersion),
+                    "Bạn có muốn mở trang GitHub Releases để tải phiên bản mới nhất không?",
+                    null,
+                    "Mở GitHub",
+                    "Để sau",
+                    false))
+                {
+                    this.OnOpenUrl(releaseUrl);
+                }
+            }
+            else
+            {
+                string msg = string.Format("Bạn đang dùng phiên bản mới nhất (v{0}).", TelemetryService.AppVersion);
+                this.StatusNotification = msg;
+                WinTweaker.UI.AxisDialogWindow.ShowInfo("Kiểm tra cập nhật", msg, "Đã cập nhật mới nhất");
+            }
+        }
+
+        public void RefreshHealthChecks()
+        {
+            try
+            {
+                HardwareProfile profile = SystemHealthService.DetectHardwareProfile();
+                this._hardwareProfile = profile;
+                this._hardwareProfileSummary = profile != null ? profile.SummaryText : "";
+
+                List<HealthCheckItem> checks = SystemHealthService.GetHealthChecks(this._restorePointManager);
+                this._healthChecks.Clear();
+                int healthy = 0;
+                for (int i = 0; i < checks.Count; i++)
+                {
+                    this._healthChecks.Add(checks[i]);
+                    if (checks[i].IsHealthy) healthy++;
+                }
+
+                this._healthSummaryText = string.Format("{0}/{1} mục an toàn", healthy, checks.Count);
+                this.OnPropertyChanged("HardwareProfileSummary");
+                this.OnPropertyChanged("HealthSummaryText");
+            }
+            catch { }
+        }
+
         private void UpdateRestorePointStatus()
         {
             bool? sr = this._restorePointManager.IsSystemRestoreAvailable();
             if (sr.HasValue)
             {
-                this.SystemRestoreStatus = sr.Value ? "Включена" : "Отключена";
+                this.SystemRestoreStatus = sr.Value ? "Đang bật" : "Đã tắt";
             }
             else
             {
-                this.SystemRestoreStatus = "Не определено";
+                this.SystemRestoreStatus = "Chưa xác định";
             }
             this.OnPropertyChanged("SystemRestoreStatusBrush");
 
@@ -1722,7 +1978,7 @@ namespace WinTweaker.ViewModels
             }
             else
             {
-                this.LastRestorePointDisplay = "нет";
+                this.LastRestorePointDisplay = "chưa có";
             }
         }
 
@@ -1808,17 +2064,17 @@ namespace WinTweaker.ViewModels
                 ? string.Format("{0:F1}%", m.CpuLoadPercent)
                 : string.Format("{0:F0}%", m.CpuLoadPercent);
             this.CpuStatus = m.IsCpuTempAvailable
-                ? string.Format("{0} • Т: {1} • {2} пот.", m.CpuClockDisplay, m.CpuTempDisplay, Environment.ProcessorCount)
-                : string.Format("{0} • Boost {1:F0}% • {2} пот.", m.CpuClockDisplay, m.CpuPerfPercent, Environment.ProcessorCount);
+                ? string.Format("{0} • T: {1} • {2} luồng", m.CpuClockDisplay, m.CpuTempDisplay, Environment.ProcessorCount)
+                : string.Format("{0} • Boost {1:F0}% • {2} luồng", m.CpuClockDisplay, m.CpuPerfPercent, Environment.ProcessorCount);
             this.CpuSparkline = this.CreateSparklinePoints(this._cpuHistory, true, 16.0, 0.0);
 
             // 2. RAM
             this._ramHistory.Add(m.RamLoadPercent);
             if (this._ramHistory.Count > ChartSlotCount) this._ramHistory.RemoveAt(0);
             this._lastRamTotalGb = m.RamTotalGb;
-            this.RamDisplay = string.Format("{0:F1} ГБ", m.RamUsedGb);
+            this.RamDisplay = string.Format("{0:F1} GB", m.RamUsedGb);
             this.RamPercentBadge = string.Format("{0:F0}%", m.RamLoadPercent);
-            this.RamStatus = string.Format("Из {0:F1} ГБ • Свободно {1:F1} ГБ", m.RamTotalGb, m.RamFreeGb);
+            this.RamStatus = string.Format("Tổng {0:F1} GB • Trống {1:F1} GB", m.RamTotalGb, m.RamFreeGb);
             this.RamSparkline = this.CreateSparklinePoints(this._ramHistory, false, 100.0, 0.0);
 
             // 3. Ping
@@ -1826,18 +2082,18 @@ namespace WinTweaker.ViewModels
             this._pingHistory.Add(pingVal);
             if (this._pingHistory.Count > ChartSlotCount) this._pingHistory.RemoveAt(0);
             this.PingDisplay = m.PingDisplay;
-            string target = !string.IsNullOrEmpty(this._pingCustomHost) ? this._pingCustomHost : "шлюза";
-            this.PingStatus = m.PingMs >= 0 ? string.Format("до {0}", target) : "Проверка связи...";
+            string target = !string.IsNullOrEmpty(this._pingCustomHost) ? this._pingCustomHost : "cổng mạng";
+            this.PingStatus = m.PingMs >= 0 ? string.Format("tới {0}", target) : "Đang kiểm tra kết nối...";
             this.PingSparkline = this.CreateSparklinePoints(this._pingHistory, true, 10.0, 0.0);
 
             // 4. GPU (Temp + Load + Clocks/Power/VRAM)
             this.TempDisplay = m.TempDisplay;
             this.TempStatus = m.IsGpuLoadAvailable
-                ? string.Format("{0} • Нагрузка: {1}", m.TempStatus, m.GpuLoadDisplay)
+                ? string.Format("{0} • Tải: {1}", m.TempStatus, m.GpuLoadDisplay)
                 : m.TempStatus;
             this.GpuDetailDisplay = m.GpuDetailDisplay;
             double tempVal = 0.0;
-            if (!string.IsNullOrEmpty(m.TempDisplay) && m.TempDisplay != "Нет данных")
+            if (!string.IsNullOrEmpty(m.TempDisplay) && m.TempDisplay != "Không có dữ liệu")
             {
                 string digits = m.TempDisplay.Replace("°C", "").Trim();
                 double.TryParse(digits, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out tempVal);
@@ -1859,7 +2115,7 @@ namespace WinTweaker.ViewModels
             this.NetworkDetailDisplay = m.NetworkDetailDisplay;
             this.UptimeDisplay = m.UptimeDisplay;
             this.ProcessCountDisplay = m.ProcessCount > 0 ? m.ProcessCount.ToString() : "—";
-            this.LastUpdatedDisplay = "Обновлено: " + m.LastUpdatedDisplay;
+            this.LastUpdatedDisplay = "Cập nhật: " + m.LastUpdatedDisplay;
 
             // 6. Big Chart (Smooth Fixed-Slot Conveyor + Auto Y-Scale + Zero Clutter)
             this.ChartTitle = "";
@@ -1921,7 +2177,7 @@ namespace WinTweaker.ViewModels
             double yMax = this.ComputeSmartChartYMax();
             this.ChartYMax = yMax;
             this.ChartScaleButtonText = this._isChartAutoScale
-                ? string.Format("Авто · {0:F0}%", yMax)
+                ? string.Format("Tự động · {0:F0}%", yMax)
                 : "0–100%";
             this.ChartYLabel100 = string.Format("{0:F0}%", yMax);
             this.ChartYLabel75 = string.Format("{0:F0}%", yMax * 0.75);
@@ -1930,14 +2186,14 @@ namespace WinTweaker.ViewModels
 
             int slotCap = this.GetActiveChartSlotCapacity();
             double fullSpanSec = Math.Round((slotCap - 1) * this.GetSampleStepSeconds());
-            this.ChartTimeStartLabel = string.Format("-{0:F0}с", fullSpanSec);
-            this.ChartTimeQuarterLabel = string.Format("-{0:F0}с", Math.Round(fullSpanSec * 0.75));
-            this.ChartTimeMidLabel = string.Format("-{0:F0}с", Math.Round(fullSpanSec * 0.50));
-            this.ChartTimeThreeQuarterLabel = string.Format("-{0:F0}с", Math.Round(fullSpanSec * 0.25));
+            this.ChartTimeStartLabel = string.Format("-{0:F0}s", fullSpanSec);
+            this.ChartTimeQuarterLabel = string.Format("-{0:F0}s", Math.Round(fullSpanSec * 0.75));
+            this.ChartTimeMidLabel = string.Format("-{0:F0}s", Math.Round(fullSpanSec * 0.50));
+            this.ChartTimeThreeQuarterLabel = string.Format("-{0:F0}s", Math.Round(fullSpanSec * 0.25));
 
-            this.CpuLegendText = "ЦП";
-            this.RamLegendText = "ОЗУ";
-            this.GpuLegendText = "Видеокарта";
+            this.CpuLegendText = "CPU";
+            this.RamLegendText = "RAM";
+            this.GpuLegendText = "GPU";
 
             PointCollection cpuPts = this.CreateChartPoints(this._cpuHistory, yMax);
             PointCollection ramPts = this.CreateChartPoints(this._ramHistory, yMax);
@@ -2006,27 +2262,27 @@ namespace WinTweaker.ViewModels
             double dGpu = Math.Abs(mouseY - gpuY);
 
             double agoSec = Math.Round((count - 1 - idx) * this.GetSampleStepSeconds());
-            string timeTag = agoSec <= 0.5 ? "Сейчас" : string.Format("-{0:F0}с", agoSec);
+            string timeTag = agoSec <= 0.5 ? "Hiện tại" : string.Format("-{0:F0}s", agoSec);
 
             if (dRam <= dCpu && dRam <= dGpu)
             {
                 seriesKey = "ram";
                 snapY = ramY;
                 readout = this._lastRamTotalGb > 0.1
-                    ? string.Format("ОЗУ · {0:F0}% ({1:F1} ГБ) • {2}", ramVal, this._lastRamTotalGb * ramVal / 100.0, timeTag)
-                    : string.Format("ОЗУ · {0:F0}% • {1}", ramVal, timeTag);
+                    ? string.Format("RAM · {0:F0}% ({1:F1} GB) • {2}", ramVal, this._lastRamTotalGb * ramVal / 100.0, timeTag)
+                    : string.Format("RAM · {0:F0}% • {1}", ramVal, timeTag);
             }
             else if (dCpu <= dGpu)
             {
                 seriesKey = "cpu";
                 snapY = cpuY;
-                readout = string.Format("ЦП · {0:F1}% • {1}", cpuVal, timeTag);
+                readout = string.Format("CPU · {0:F1}% • {1}", cpuVal, timeTag);
             }
             else
             {
                 seriesKey = "gpu";
                 snapY = gpuY;
-                readout = string.Format("Видеокарта · {0:F0}% • {1}", gpuVal, timeTag);
+                readout = string.Format("GPU · {0:F0}% • {1}", gpuVal, timeTag);
             }
             return true;
         }
@@ -2169,8 +2425,8 @@ namespace WinTweaker.ViewModels
             }
 
             this.TotalTweaksCount = this._allTweaks.Count;
-            this.TweaksTotalText = string.Format("из {0}", this._allTweaks.Count);
-            this.TweaksStatus = string.Format("из {0}", this._allTweaks.Count);
+            this.TweaksTotalText = string.Format("/ {0}", this._allTweaks.Count);
+            this.TweaksStatus = string.Format("/ {0}", this._allTweaks.Count);
             this.OnPropertyChanged("TotalTweaksCount");
             this.OnPropertyChanged("TweaksTotalText");
             this.OnPropertyChanged("TweaksStatus");
@@ -2191,12 +2447,12 @@ namespace WinTweaker.ViewModels
                 if (this._allTweaks[i].IsRecommended) recCount++;
             }
 
-            CategoryItemViewModel allCat = new CategoryItemViewModel("all", "Все твики", "\uE71D", total);
+            CategoryItemViewModel allCat = new CategoryItemViewModel("all", "Tất cả tinh chỉnh", "\uE71D", total);
             allCat.IsSelected = true;
             this._selectedCategory = allCat;
             this._categories.Add(allCat);
 
-            CategoryItemViewModel recCat = new CategoryItemViewModel("recommended", "Рекомендуемые", "\uE73E", recCount);
+            CategoryItemViewModel recCat = new CategoryItemViewModel("recommended", "Khuyến nghị", "\uE73E", recCount);
             this._categories.Add(recCat);
 
             // Group by category from data
@@ -2211,22 +2467,21 @@ namespace WinTweaker.ViewModels
                 }
             }
 
-            // Полная таблица русских названий, иконок и логического порядка для всех категорий
             Dictionary<string, Tuple<string, string, int>> catMeta = new Dictionary<string, Tuple<string, string, int>>(StringComparer.OrdinalIgnoreCase)
             {
-                { "security", Tuple.Create("Безопасность", "\uE72E", 1) },
-                { "visibility", Tuple.Create("Проводник", "\uE8B7", 2) },
-                { "system", Tuple.Create("Система", "\uE770", 3) },
-                { "privacy", Tuple.Create("Конфиденциальность", "\uE727", 4) },
-                { "network", Tuple.Create("Сеть и Интернет", "\uE968", 5) },
-                { "nvidia", Tuple.Create("Графика NVIDIA", "\uE7F4", 6) },
+                { "security", Tuple.Create("Bảo mật", "\uE72E", 1) },
+                { "visibility", Tuple.Create("Trình duyệt tệp", "\uE8B7", 2) },
+                { "system", Tuple.Create("Hệ thống", "\uE770", 3) },
+                { "privacy", Tuple.Create("Quyền riêng tư", "\uE727", 4) },
+                { "network", Tuple.Create("Mạng & Internet", "\uE968", 5) },
+                { "nvidia", Tuple.Create("Đồ họa NVIDIA", "\uE7F4", 6) },
                 { "steam", Tuple.Create("Steam", "\uE7FC", 7) },
-                { "peripheral", Tuple.Create("Периферия и ввод", "\uE964", 8) },
-                { "power", Tuple.Create("Электропитание", "\uE7E8", 9) },
-                { "cleanup", Tuple.Create("Очистка системы", "\uE74D", 10) },
-                { "affinities", Tuple.Create("Аффинити ядер ЦП", "\uE950", 11) },
-                { "policies", Tuple.Create("Политики", "\uE7C5", 12) },
-                { "misc", Tuple.Create("Дополнительно", "\uE712", 13) }
+                { "peripheral", Tuple.Create("Thiết bị ngoại vi", "\uE964", 8) },
+                { "power", Tuple.Create("Nguồn điện", "\uE7E8", 9) },
+                { "cleanup", Tuple.Create("Dọn dẹp hệ thống", "\uE74D", 10) },
+                { "affinities", Tuple.Create("Phân luồng nhân CPU", "\uE950", 11) },
+                { "policies", Tuple.Create("Chính sách", "\uE7C5", 12) },
+                { "misc", Tuple.Create("Bổ sung", "\uE712", 13) }
             };
 
             List<KeyValuePair<string, int>> orderedCats = new List<KeyValuePair<string, int>>(catCounts);
@@ -2275,16 +2530,24 @@ namespace WinTweaker.ViewModels
             {
                 TweakCardViewModel tw = this._allTweaks[i];
 
-                if (catId == "recommended")
-                {
-                    if (!tw.IsRecommended) continue;
-                }
-                else if (catId != "all" && !string.Equals(tw.Category, catId, StringComparison.OrdinalIgnoreCase))
+                if (this._filterSegment != 5 && this._isSafeGuardEnabled && this._hideProtectedTweaks && tw.IsProtectedBySafeGuard)
                 {
                     continue;
                 }
 
-                // FilterSegment: 0=All, 1=Enabled, 2=Disabled, 3=NeedsReview, 4=Recommended
+                if (this._filterSegment != 5)
+                {
+                    if (catId == "recommended")
+                    {
+                        if (!tw.IsRecommended) continue;
+                    }
+                    else if (catId != "all" && !string.Equals(tw.Category, catId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+                }
+
+                // FilterSegment: 0=All, 1=Enabled, 2=Disabled, 3=NeedsReview, 4=Recommended, 5=Protected
                 if (this._filterSegment == 1 && tw.Status != TweakStatus.Enabled)
                 {
                     continue;
@@ -2298,6 +2561,10 @@ namespace WinTweaker.ViewModels
                     continue;
                 }
                 if (this._filterSegment == 4 && !tw.IsRecommended)
+                {
+                    continue;
+                }
+                if (this._filterSegment == 5 && !tw.IsProtectedBySafeGuard)
                 {
                     continue;
                 }
@@ -2318,9 +2585,9 @@ namespace WinTweaker.ViewModels
             }
 
             int sortMode = (this._selectedSortOption != null) ? this._selectedSortOption.Id : 0;
-            if (sortMode == 1) // По названию А-Я
+            if (sortMode == 1) // Theo tên A-Z
             {
-                var culture = new System.Globalization.CultureInfo("ru-RU");
+                var culture = new System.Globalization.CultureInfo("vi-VN");
                 matching.Sort(delegate(TweakCardViewModel a, TweakCardViewModel b)
                 {
                     int cmp = string.Compare(a.Name, b.Name, true, culture);
@@ -2380,7 +2647,7 @@ namespace WinTweaker.ViewModels
             this.OnPropertyChanged("ContextApplyButtonText");
             this.OnPropertyChanged("ContextApplyToolTip");
 
-            this.SearchSummaryText = string.Format("Показано: {0} (активно: {1})", this._filteredTweaks.Count, visEnabled);
+            this.SearchSummaryText = string.Format("Đang hiển thị: {0} (đang bật: {1})", this._filteredTweaks.Count, visEnabled);
         }
 
         public void ApplyGrouping()
@@ -2519,11 +2786,16 @@ namespace WinTweaker.ViewModels
             int selCount = 0;
             int revertable = 0;
             int visUnapplied = 0;
+            int protCount = 0;
+            int safeGamingRemaining = 0;
             int currentBuild = Environment.OSVersion.Version.Build;
 
             for (int i = 0; i < this._allTweaks.Count; i++)
             {
                 var tw = this._allTweaks[i];
+                bool isProtectedPolicy = SafeGuardPolicy.IsProtected(tw.Model);
+                if (isProtectedPolicy) protCount++;
+
                 if (tw.Status == TweakStatus.Enabled)
                 {
                     enabled++;
@@ -2545,7 +2817,16 @@ namespace WinTweaker.ViewModels
                 {
                     recTotal++;
                     if (tw.Status == TweakStatus.Enabled) recApplied++;
-                    else if (tw.Risk == TweakRisk.Low && TweakEngine.IsEligibleForBatchApply(tw.Model, currentBuild, tw.Status)) recRemaining++;
+                    else if (!tw.IsProtectedBySafeGuard && tw.Risk == TweakRisk.Low && TweakEngine.IsEligibleForBatchApply(tw.Model, currentBuild, tw.Status)) recRemaining++;
+                }
+                if (!tw.IsActionTweak &&
+                    !isProtectedPolicy &&
+                    tw.Risk == TweakRisk.Low &&
+                    (tw.IsGamingOrLatencyPreset || tw.IsRecommended) &&
+                    IsHardwareCompatibleForSafeGaming(tw.Model, this._hardwareProfile) &&
+                    TweakEngine.IsEligibleForBatchApply(tw.Model, currentBuild, tw.Status))
+                {
+                    safeGamingRemaining++;
                 }
             }
 
@@ -2562,7 +2843,7 @@ namespace WinTweaker.ViewModels
                     visUnapplied++;
                 }
             }
-            this.SearchSummaryText = string.Format("Показано: {0} (активно: {1})", this._filteredTweaks.Count, visEnabled);
+            this.SearchSummaryText = string.Format("Đang hiển thị: {0} (đang bật: {1})", this._filteredTweaks.Count, visEnabled);
 
             this.TotalTweaksCount = total;
             this.EnabledTweaksCount = enabled;
@@ -2574,21 +2855,30 @@ namespace WinTweaker.ViewModels
             this.SelectedBatchCount = selCount;
             this.RevertableCount = revertable;
             this.VisibleUnappliedCount = visUnapplied;
+            int safeCount = total - protCount;
+            this.ProtectedTweaksCount = protCount;
+            this.SafeTweaksCount = safeCount;
+            this.SafeGamingRemainingCount = safeGamingRemaining;
+            this.SafeGuardSummaryText = this._isSafeGuardEnabled
+                ? string.Format("Đang bật: {0} | An toàn: {1} | Đang khóa bảo vệ: {2}", enabled, safeCount, protCount)
+                : string.Format("Đang bật: {0} | An toàn: {1} | Đang mở khóa ({2} mục bảo vệ)", enabled, safeCount, protCount);
 
-            this.SegmentAllText = string.Format("Все ({0})", total);
-            this.SegmentRecommendedText = string.Format("Рекомендуемые ({0})", recTotal);
-            this.SegmentEnabledText = string.Format("Включено ({0})", enabled);
-            this.SegmentDisabledText = string.Format("Выключено ({0})", disabled);
-            this.SegmentNeedsReviewText = string.Format("Внимание ({0})", review);
+            int activeProtCount = this._isSafeGuardEnabled ? protCount : 0;
+            this.SegmentAllText = string.Format("Tất cả ({0})", total);
+            this.SegmentRecommendedText = string.Format("Khuyến nghị ({0})", recTotal);
+            this.SegmentEnabledText = string.Format("Đang bật ({0})", enabled);
+            this.SegmentDisabledText = string.Format("Đã tắt ({0})", disabled);
+            this.SegmentNeedsReviewText = string.Format("Lưu ý ({0})", review);
+            this.SegmentProtectedText = string.Format("Bảo vệ ({0})", activeProtCount);
 
             this.LastDiagnosticSummary = string.Format(
-                "Рекомендации: {0} из {1} активно (осталось применить: {2}) • Требуют внимания: {3}",
+                "Khuyến nghị: {0} / {1} đang bật (còn lại: {2}) • Cần lưu ý: {3}",
                 recApplied, recTotal, recRemaining, review);
 
-            this.SummaryText = string.Format("Активно: {0} из {1}", enabled, total);
+            this.SummaryText = string.Format("Đang bật: {0} / {1}", enabled, total);
             this.TweaksDisplay = enabled.ToString();
-            this.TweaksTotalText = string.Format("из {0} • рек. {1}/{2}", total, recApplied, recTotal);
-            this.TweaksStatus = string.Format("из {0}", total);
+            this.TweaksTotalText = string.Format("/ {0} • k.nghị {1}/{2}", total, recApplied, recTotal);
+            this.TweaksStatus = string.Format("/ {0}", total);
 
             this.OnPropertyChanged("CanApplyRecommended");
             this.OnPropertyChanged("ApplyRecommendedToolTip");
@@ -2615,10 +2905,16 @@ namespace WinTweaker.ViewModels
             this.OnPropertyChanged("SegmentEnabledText");
             this.OnPropertyChanged("SegmentDisabledText");
             this.OnPropertyChanged("SegmentNeedsReviewText");
+            this.OnPropertyChanged("SegmentProtectedText");
             this.OnPropertyChanged("TweaksTotalText");
             this.OnPropertyChanged("LastDiagnosticSummary");
             this.OnPropertyChanged("DatabaseStatsDisplay");
             this.OnPropertyChanged("EngineSummaryFooterText");
+            this.OnPropertyChanged("ProtectedTweaksCount");
+            this.OnPropertyChanged("SafeTweaksCount");
+            this.OnPropertyChanged("SafeGamingRemainingCount");
+            this.OnPropertyChanged("SafeGuardSummaryText");
+            this.OnPropertyChanged("SafeGamingButtonText");
         }
 
         private void UpdateRecentJournal()
@@ -2666,7 +2962,7 @@ namespace WinTweaker.ViewModels
                     TweakSnapshot snap = this._stateManager.GetSnapshot(ids[i]);
                     if (snap != null)
                     {
-                        string details = string.Format("Параметров в снимке: {0}", snap.Values != null ? snap.Values.Count : 0);
+                        string details = string.Format("Số tham số trong ảnh chụp: {0}", snap.Values != null ? snap.Values.Count : 0);
                         this._historyItems.Add(new HistoryItemViewModel(snap.TweakId, snap.AppliedAt, details));
                     }
                 }
@@ -2798,7 +3094,7 @@ namespace WinTweaker.ViewModels
             for (int i = 0; i < this._filteredTweaks.Count; i++)
             {
                 var tw = this._filteredTweaks[i];
-                if (!tw.IsActionTweak && tw.Status != TweakStatus.Unavailable)
+                if (!tw.IsActionTweak && tw.Status != TweakStatus.Unavailable && !tw.IsProtectedBySafeGuard)
                 {
                     tw.IsSelectedForBatch = true;
                 }
@@ -2826,11 +3122,11 @@ namespace WinTweaker.ViewModels
 
             if (rawSelected.Count > 0)
             {
-                this.ExecuteBatchApplyAsync(rawSelected, "Применение выбранных твиков", false);
+                this.ExecuteBatchApplyAsync(rawSelected, "Áp dụng các tinh chỉnh đã chọn", false);
                 return;
             }
 
-            // Если галочки не расставлены — применяем ВСЕ видимые неприменённые оптимизации текущей вкладки/раздела
+            // Nếu chưa đánh dấu checkbox thì áp dụng toàn bộ tinh chỉnh đang hiển thị chưa bật
             List<TweakCardViewModel> visibleTargets = new List<TweakCardViewModel>();
             int alreadyActiveCount = 0;
             int manualOrUnavailableCount = 0;
@@ -2854,15 +3150,15 @@ namespace WinTweaker.ViewModels
             if (visibleTargets.Count == 0)
             {
                 WinTweaker.UI.AxisDialogWindow.ShowInfo(
-                    "Массовое применение",
-                    string.Format("В текущем списке уже активно: {0} • Прочих (разовые/недоступно/ручные): {1}.\nНовых оптимизаций к применению нет.",
+                    "Áp dụng hàng loạt",
+                    string.Format("Trong danh sách hiện tại đã bật: {0} • Mục khác (1 lần/không khả dụng/thủ công): {1}.\nKhông có tinh chỉnh mới nào cần áp dụng.",
                         alreadyActiveCount, manualOrUnavailableCount),
-                    "Всё уже применено");
+                    "Tất cả đã được áp dụng");
                 return;
             }
 
-            string scopeName = (this._selectedCategory != null) ? this._selectedCategory.Name : "Все твики";
-            this.ExecuteBatchApplyAsync(visibleTargets, string.Format("Применение списка: {0}", scopeName), false, alreadyActiveCount, manualOrUnavailableCount);
+            string scopeName = (this._selectedCategory != null) ? this._selectedCategory.Name : "Tất cả tinh chỉnh";
+            this.ExecuteBatchApplyAsync(visibleTargets, string.Format("Áp dụng danh sách: {0}", scopeName), false, alreadyActiveCount, manualOrUnavailableCount);
         }
 
         private static readonly HashSet<string> ManualOnlyPreferenceIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -2932,6 +3228,7 @@ namespace WinTweaker.ViewModels
         internal static bool IsEligibleForContextBatchApply(TweakCardViewModel tw)
         {
             if (tw == null || tw.IsActionTweak) return false;
+            if (tw.IsProtectedBySafeGuard) return false;
             if (tw.Status == TweakStatus.Enabled || tw.Status == TweakStatus.Unavailable) return false;
             if (!string.IsNullOrEmpty(tw.Id) && ManualOnlyPreferenceIds.Contains(tw.Id)) return false;
             if (TweakEngine.HasApplyBlock(tw.Model)) return false;
@@ -2941,6 +3238,7 @@ namespace WinTweaker.ViewModels
         private static bool IsSecuritySensitiveTweak(TweakCardViewModel tw)
         {
             if (tw == null) return false;
+            if (SafeGuardPolicy.IsProtected(tw.Model)) return true;
             if (tw.Risk == TweakRisk.High) return true;
             string id = tw.Id != null ? tw.Id.ToLowerInvariant() : "";
             return id.Contains("defender") || id.Contains("firewall") || id.Contains("uac") ||
@@ -2953,7 +3251,7 @@ namespace WinTweaker.ViewModels
         {
             if (!this.CanApplyRecommended)
             {
-                WinTweaker.UI.AxisDialogWindow.ShowInfo("Применение рекомендаций", "Пресеты пока не заданы.");
+                WinTweaker.UI.AxisDialogWindow.ShowInfo("Áp dụng khuyến nghị", "Chưa có cấu hình mẫu.");
                 return;
             }
 
@@ -2963,6 +3261,7 @@ namespace WinTweaker.ViewModels
             {
                 TweakCardViewModel tw = this._allTweaks[i];
                 if (!tw.IsActionTweak &&
+                    !tw.IsProtectedBySafeGuard &&
                     tw.IsRecommended &&
                     tw.Risk == TweakRisk.Low &&
                     TweakEngine.IsEligibleForBatchApply(tw.Model, currentBuild, tw.Status))
@@ -2974,14 +3273,151 @@ namespace WinTweaker.ViewModels
             if (targets.Count == 0)
             {
                 WinTweaker.UI.AxisDialogWindow.ShowInfo(
-                    "Рекомендуемые твики",
-                    string.Format("Все безопасные рекомендуемые твики уже применены ({0} из {1} активны).",
+                    "Tinh chỉnh khuyến nghị",
+                    string.Format("Tất cả tinh chỉnh khuyến nghị an toàn đã được áp dụng ({0} / {1} đang bật).",
                         this.RecommendedAppliedCount, this.RecommendedTotalCount),
-                    "Оптимизация актуальна");
+                    "Tối ưu đã cập nhật");
                 return;
             }
 
-            this.ExecuteBatchApplyAsync(targets, "Применение рекомендуемых твиков", true);
+            this.ExecuteBatchApplyAsync(targets, "Áp dụng tinh chỉnh khuyến nghị", true);
+        }
+
+        private static bool IsHardwareCompatibleForSafeGaming(TweakItem item, HardwareProfile profile)
+        {
+            if (item == null || string.IsNullOrEmpty(item.id)) return false;
+            int osBuild = profile != null && profile.OsBuild > 0 ? profile.OsBuild : Environment.OSVersion.Version.Build;
+            if (item.min_build.HasValue && item.min_build.Value > osBuild)
+            {
+                return false;
+            }
+
+            string id = item.id.ToLowerInvariant();
+            if (profile != null && !profile.HasNvidiaGpu)
+            {
+                if (id.Contains("nvidia") || id.Contains("nv-") || id.Contains("nvdrs"))
+                {
+                    return false;
+                }
+            }
+
+            if (profile != null && profile.IsLaptop)
+            {
+                if (id.Contains("c-state") || id.Contains("usb-selective") || id.Contains("hibernate") ||
+                    id.Contains("idle-states") || id.Contains("powermizer") || id.Contains("power-throttling") ||
+                    id.Contains("fast-startup"))
+                {
+                    return false;
+                }
+            }
+
+            // Bảo vệ chia sẻ mạng LAN, máy in Wi-Fi, Xbox/Store và đường truyền ISP Dual-Stack
+            if (id.Contains("ipv6") || id.Contains("mdns"))
+            {
+                return false;
+            }
+
+            // BBR2 yêu cầu Windows 11 22H2 (Build 22621+) để hoạt động ổn định
+            if (osBuild < 22621 && id.Contains("bbr"))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        private void OnApplySafeGamingPreset(object obj)
+        {
+            HardwareProfile profile = this._hardwareProfile ?? SystemHealthService.DetectHardwareProfile();
+            this._hardwareProfile = profile;
+            this._hardwareProfileSummary = profile != null ? profile.SummaryText : "";
+            int currentBuild = profile != null && profile.OsBuild > 0 ? profile.OsBuild : Environment.OSVersion.Version.Build;
+
+            List<TweakCardViewModel> targets = new List<TweakCardViewModel>();
+            Dictionary<string, int> groupCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            int alreadyEnabledCount = 0;
+            int protectedCount = 0;
+            int hardwareSkippedCount = 0;
+
+            for (int i = 0; i < this._allTweaks.Count; i++)
+            {
+                TweakCardViewModel tw = this._allTweaks[i];
+                if (SafeGuardPolicy.IsProtected(tw.Model))
+                {
+                    protectedCount++;
+                    continue;
+                }
+                if (tw.IsActionTweak || tw.Risk != TweakRisk.Low || !(tw.IsGamingOrLatencyPreset || tw.IsRecommended))
+                {
+                    continue;
+                }
+                if (!IsHardwareCompatibleForSafeGaming(tw.Model, profile))
+                {
+                    hardwareSkippedCount++;
+                    continue;
+                }
+                if (tw.Status == TweakStatus.Enabled)
+                {
+                    alreadyEnabledCount++;
+                    continue;
+                }
+                if (TweakEngine.IsEligibleForBatchApply(tw.Model, currentBuild, tw.Status))
+                {
+                    targets.Add(tw);
+                    string catName = string.IsNullOrEmpty(tw.CategoryDisplayName) ? "Khác" : tw.CategoryDisplayName;
+                    if (!groupCounts.ContainsKey(catName)) groupCounts[catName] = 0;
+                    groupCounts[catName]++;
+                }
+            }
+
+            if (targets.Count == 0)
+            {
+                WinTweaker.UI.AxisDialogWindow.ShowInfo(
+                    "Safe Gaming Mode",
+                    string.Format("Tất cả tinh chỉnh Gaming/Latency phù hợp với cấu hình ({0}) đã được bật ({1} mục đã bật, {2} mục được bảo vệ an toàn).",
+                        this._hardwareProfileSummary, alreadyEnabledCount, protectedCount),
+                    "Đã tối ưu an toàn");
+                return;
+            }
+
+            List<KeyValuePair<string, int>> sortedGroups = new List<KeyValuePair<string, int>>(groupCounts);
+            sortedGroups.Sort(delegate(KeyValuePair<string, int> a, KeyValuePair<string, int> b)
+            {
+                return b.Value.CompareTo(a.Value);
+            });
+            List<string> topGroupParts = new List<string>();
+            for (int g = 0; g < sortedGroups.Count && g < 5; g++)
+            {
+                topGroupParts.Add(string.Format("{0} ({1})", sortedGroups[g].Key, sortedGroups[g].Value));
+            }
+            string topGroupsText = topGroupParts.Count > 0 ? string.Join(", ", topGroupParts.ToArray()) : "Hệ thống";
+
+            List<string> previewItems = new List<string>();
+            for (int i = 0; i < targets.Count; i++)
+            {
+                previewItems.Add(string.Format("{0}. {1} ({2})", i + 1, targets[i].Name, targets[i].CategoryDisplayName));
+            }
+
+            StringBuilder summary = new StringBuilder();
+            summary.AppendFormat("• Phần cứng phát hiện: {0}\r\n", this._hardwareProfileSummary);
+            summary.AppendFormat("• Sắp áp dụng mới: {0} mục | Đã bật sẵn: {1} mục\r\n", targets.Count, alreadyEnabledCount);
+            summary.AppendFormat("• Bảo vệ an toàn (Anti-Cheat/Defender/Update/BT/Store/In): {0} mục\r\n", protectedCount);
+            summary.AppendFormat("• Tự động bỏ qua theo phần cứng/HĐH: {0} mục\r\n", hardwareSkippedCount);
+            summary.AppendFormat("• Top nhóm sẽ thay đổi: {0}\r\n", topGroupsText);
+            summary.Append("• Giá trị gốc được lưu vào state.json để hoàn tác bất cứ lúc nào.");
+
+            bool confirmed = WinTweaker.UI.AxisDialogWindow.ShowConfirm(
+                "Xem trước — Gaming An Toàn (Dry-Run)",
+                string.Format("Sẽ áp dụng {0} tinh chỉnh tương thích phần cứng", targets.Count),
+                summary.ToString(),
+                previewItems,
+                "Áp dụng ngay",
+                "Hủy",
+                false);
+
+            if (!confirmed) return;
+
+            this.ExecuteBatchApplyAsync(targets, "Áp dụng Gaming An Toàn (Safe Gaming Mode)", true, alreadyEnabledCount, hardwareSkippedCount, true);
         }
 
         private async void ExecuteBatchApplyAsync(
@@ -2989,7 +3425,8 @@ namespace WinTweaker.ViewModels
             string dialogTitle,
             bool isRecommendedAll,
             int alreadyActiveCount = 0,
-            int manualOrUnavailableCount = 0)
+            int manualOrUnavailableCount = 0,
+            bool skipConfirmDialog = false)
         {
             int currentBuild = Environment.OSVersion.Version.Build;
             List<TweakCardViewModel> safeTargets = new List<TweakCardViewModel>();
@@ -3002,17 +3439,17 @@ namespace WinTweaker.ViewModels
                 TweakCardViewModel tw = rawCandidates[i];
                 if (tw.Model == null || tw.Model.registry == null || tw.Model.registry.Count == 0)
                 {
-                    skippedWarnings.Add(string.Format("[Пропущено] {0} — отсутствуют действия реестра", tw.Name));
+                    skippedWarnings.Add(string.Format("[Bỏ qua] {0} — thiếu thao tác Registry", tw.Name));
                     continue;
                 }
                 if (tw.Model.min_build.HasValue && currentBuild < tw.Model.min_build.Value)
                 {
-                    skippedWarnings.Add(string.Format("[Несовместимо] {0} — требуется сборка Windows {1}+", tw.Name, tw.Model.min_build.Value));
+                    skippedWarnings.Add(string.Format("[Không tương thích] {0} — yêu cầu Windows bản dựng {1}+", tw.Name, tw.Model.min_build.Value));
                     continue;
                 }
                 if (tw.Status == TweakStatus.Unavailable)
                 {
-                    skippedWarnings.Add(string.Format("[Недоступно] {0} — оборудование/приложение не найдено", tw.Name));
+                    skippedWarnings.Add(string.Format("[Không khả dụng] {0} — không tìm thấy phần cứng/ứng dụng", tw.Name));
                     continue;
                 }
 
@@ -3044,12 +3481,12 @@ namespace WinTweaker.ViewModels
 
                 if (hasApplyBlock)
                 {
-                    skippedWarnings.Add(string.Format("[Ограничение] {0} — заблокирован для автопакета (apply_block)", tw.Name));
+                    skippedWarnings.Add(string.Format("[Giới hạn] {0} — bị chặn khỏi gói tự động (apply_block)", tw.Name));
                     continue;
                 }
                 if (hasConflict)
                 {
-                    skippedWarnings.Add(string.Format("[Конфликт ключей] {0} — конфликтует с другим выбранным твиком", tw.Name));
+                    skippedWarnings.Add(string.Format("[Xung đột khóa] {0} — xung đột với tinh chỉnh khác đã chọn", tw.Name));
                     continue;
                 }
 
@@ -3067,8 +3504,8 @@ namespace WinTweaker.ViewModels
             {
                 WinTweaker.UI.AxisDialogWindow.ShowWarning(
                     dialogTitle,
-                    "Ни один из выбранных твиков не подходит для применения из-за ограничений совместимости или конфликтов.",
-                    "Нет подходящих операций",
+                    "Không có tinh chỉnh nào phù hợp để áp dụng do giới hạn tương thích hoặc xung đột.",
+                    "Không có thao tác phù hợp",
                     skippedWarnings);
                 return;
             }
@@ -3078,12 +3515,12 @@ namespace WinTweaker.ViewModels
             for (int i = 0; i < safeTargets.Count; i++)
             {
                 if (safeTargets[i].RequiresReboot) rebootCount++;
-                string rebootTag = safeTargets[i].RequiresReboot ? " [перезагрузка]" : "";
+                string rebootTag = safeTargets[i].RequiresReboot ? " [cần khởi động lại]" : "";
                 previewItems.Add(string.Format("{0}. {1} ({2}){3}", i + 1, safeTargets[i].Name, safeTargets[i].CategoryDisplayName, rebootTag));
             }
             for (int i = 0; i < highRiskTargets.Count; i++)
             {
-                previewItems.Add(string.Format("⚠️ [Защита ОС / Риск] {0} ({1})", highRiskTargets[i].Name, highRiskTargets[i].CategoryDisplayName));
+                previewItems.Add(string.Format("⚠️ [Bảo vệ HĐH / Rủi ro] {0} ({1})", highRiskTargets[i].Name, highRiskTargets[i].CategoryDisplayName));
             }
             for (int i = 0; i < skippedWarnings.Count; i++)
             {
@@ -3091,45 +3528,49 @@ namespace WinTweaker.ViewModels
             }
 
             StringBuilder msg = new StringBuilder();
-            msg.AppendFormat("Безопасных / стандартных к применению: {0}.", safeTargets.Count);
+            msg.AppendFormat("Mục an toàn / tiêu chuẩn sắp áp dụng: {0}.", safeTargets.Count);
             if (highRiskTargets.Count > 0)
             {
-                msg.AppendFormat(" Настроек снижения защиты / повышенного риска: {0} (применяются только при отметке галочки ниже).", highRiskTargets.Count);
+                msg.AppendFormat(" Mục giảm bảo vệ / rủi ro cao: {0} (chỉ áp dụng khi đánh dấu ô bên dưới).", highRiskTargets.Count);
             }
             if (isRecommendedAll)
             {
-                msg.AppendFormat(" (Всего рекомендовано: {0}, уже активно: {1}).", this.RecommendedTotalCount, this.RecommendedAppliedCount);
+                msg.AppendFormat(" (Tổng khuyến nghị: {0}, đã bật: {1}).", this.RecommendedTotalCount, this.RecommendedAppliedCount);
             }
             msg.AppendLine();
-            msg.AppendLine("• Исходные значения сохраняются в state.json перед изменением для точного отката.");
+            msg.AppendLine("• Giá trị gốc được lưu vào state.json trước khi thay đổi để hoàn tác chính xác.");
             if (this._isRealMode && !IsUserAdmin())
             {
-                msg.AppendLine("• ВНИМАНИЕ: приложение запущено без прав администратора — системные ключи могут быть недоступны.");
+                msg.AppendLine("• LƯU Ý: ứng dụng đang chạy không có quyền Administrator — một số khóa hệ thống có thể bị từ chối.");
             }
             if (rebootCount > 0)
             {
-                msg.AppendFormat("• Для {0} твик(ов) потребуется перезагрузка ПК.", rebootCount);
+                msg.AppendFormat("• Có {0} tinh chỉnh cần khởi động lại máy tính.", rebootCount);
             }
 
             string guardText = highRiskTargets.Count > 0
-                ? string.Format("Включить также настройки повышенного риска / защиты ОС ({0} шт.)", highRiskTargets.Count)
+                ? string.Format("Áp dụng luôn thiết lập rủi ro cao / bảo vệ HĐH ({0} mục)", highRiskTargets.Count)
                 : null;
 
             string confirmSubtitle = (!isRecommendedAll && (alreadyActiveCount > 0 || manualOrUnavailableCount > 0))
-                ? string.Format("Уже активно: {0} • К применению: {1} (риск/защита: {2}) • Разовые/ручные/недоступно: {3}",
+                ? string.Format("Đã bật: {0} • Sắp áp dụng: {1} (rủi ro/bảo vệ: {2}) • 1 lần/thủ công/không khả dụng: {3}",
                     alreadyActiveCount, safeTargets.Count + highRiskTargets.Count, highRiskTargets.Count, manualOrUnavailableCount + skippedWarnings.Count)
-                : string.Format("Безопасных: {0} • Рискованных/Защита: {1} • Пропущено: {2}", safeTargets.Count, highRiskTargets.Count, skippedWarnings.Count);
+                : string.Format("An toàn: {0} • Rủi ro/Bảo vệ: {1} • Bỏ qua: {2}", safeTargets.Count, highRiskTargets.Count, skippedWarnings.Count);
 
-            bool includeHighRisk;
-            bool confirmed = WinTweaker.UI.AxisDialogWindow.ShowBatchConfirmWithGuard(
-                dialogTitle,
-                confirmSubtitle,
-                msg.ToString().Trim(),
-                previewItems,
-                guardText,
-                out includeHighRisk,
-                "Применить",
-                "Отмена");
+            bool confirmed = true;
+            bool includeHighRisk = false;
+            if (!skipConfirmDialog)
+            {
+                confirmed = WinTweaker.UI.AxisDialogWindow.ShowBatchConfirmWithGuard(
+                    dialogTitle,
+                    confirmSubtitle,
+                    msg.ToString().Trim(),
+                    previewItems,
+                    guardText,
+                    out includeHighRisk,
+                    "Áp dụng",
+                    "Hủy");
+            }
 
             if (!confirmed) return;
 
@@ -3141,11 +3582,11 @@ namespace WinTweaker.ViewModels
 
             if (finalTargets.Count == 0)
             {
-                WinTweaker.UI.AxisDialogWindow.ShowInfo(dialogTitle, "Безопасных настроек в списке нет, а применение настроек риска не отмечено галочкой.");
+                WinTweaker.UI.AxisDialogWindow.ShowInfo(dialogTitle, "Không có mục an toàn trong danh sách và bạn chưa chọn áp dụng các mục rủi ro.");
                 return;
             }
 
-            this.StatusNotification = string.Format("Применение {0} твиков...", finalTargets.Count);
+            this.StatusNotification = string.Format("Đang áp dụng {0} tinh chỉnh...", finalTargets.Count);
 
             int appliedCount = 0;
             int errorCount = 0;
@@ -3158,7 +3599,7 @@ namespace WinTweaker.ViewModels
                 if (this._engine != null && this._engine.RestorePointManager != null && this._isRealMode)
                 {
                     string rpMsg;
-                    this._engine.RestorePointManager.EnsureRestorePoint(dialogTitle ?? "AXIS Batch Apply", this._journalManager, out rpMsg);
+                    this._engine.RestorePointManager.EnsureRestorePoint(dialogTitle ?? "truongphatcom Batch Apply", this._journalManager, out rpMsg);
                 }
 
                 if (this._stateManager != null) this._stateManager.BeginBatch();
@@ -3174,7 +3615,7 @@ namespace WinTweaker.ViewModels
                             {
                                 runtimeSkippedCount++;
                                 resolvedStatuses[i] = TweakStatus.Unavailable;
-                                resultLines.Add("[ПРОПУЩЕНО] " + tw.Name + " — недоступно на этом ПК");
+                                resultLines.Add("[BỎ QUA] " + tw.Name + " — không khả dụng trên máy này");
                                 continue;
                             }
 
@@ -3189,14 +3630,14 @@ namespace WinTweaker.ViewModels
                             {
                                 errorCount++;
                                 resolvedStatuses[i] = this._engine.CheckStatus(tw.Model);
-                                resultLines.Add("[ОШИБКА] " + tw.Name + " — не удалось применить");
+                                resultLines.Add("[LỖI] " + tw.Name + " — không thể áp dụng");
                             }
                         }
                         catch (Exception ex)
                         {
                             errorCount++;
                             resolvedStatuses[i] = TweakStatus.Unknown;
-                            resultLines.Add("[ОШИБКА] " + tw.Name + ": " + ex.Message);
+                            resultLines.Add("[LỖI] " + tw.Name + ": " + ex.Message);
                         }
                     }
                 }
@@ -3224,17 +3665,18 @@ namespace WinTweaker.ViewModels
             }
 
             this.OnTweakStateChanged();
+            this.RefreshHealthChecks();
 
-            string statusMsg = string.Format("Применено: {0}", appliedCount);
-            if (errorCount > 0) statusMsg += string.Format(", ошибок: {0}", errorCount);
+            string statusMsg = string.Format("Đã áp dụng: {0}", appliedCount);
+            if (errorCount > 0) statusMsg += string.Format(", lỗi: {0}", errorCount);
             this.StatusNotification = statusMsg;
 
             WinTweaker.UI.AxisDialogWindow.ShowBatchReport(
                 dialogTitle,
-                string.Format("Успешно: {0} • Уже были активны: {1} • Ошибок: {2} • Пропущено: {3}",
+                string.Format("Thành công: {0} • Đã bật trước đó: {1} • Lỗi: {2} • Bỏ qua: {3}",
                     appliedCount, alreadyActiveCount, errorCount, runtimeSkippedCount),
-                string.Format("Применение завершено за один пакет. Исходные значения сохранены в state.json.{0}",
-                    rebootCount > 0 && appliedCount > 0 ? "\nДля полного эффекта рекомендуется перезагрузить компьютер." : ""),
+                string.Format("Đã hoàn tất áp dụng theo gói. Giá trị gốc được lưu trong state.json.{0}",
+                    rebootCount > 0 && appliedCount > 0 ? "\nNên khởi động lại máy tính để đạt hiệu quả đầy đủ." : ""),
                 resultLines,
                 errorCount > 0);
         }
@@ -3262,12 +3704,12 @@ namespace WinTweaker.ViewModels
             if (targets.Count == 0)
             {
                 string extra = withoutSnapshotCount > 0
-                    ? string.Format("\n\nОбнаружено {0} активных параметров без сохранённого снимка AXIS (изменены до использования программы или вручную) — они не будут затронуты.", withoutSnapshotCount)
+                    ? string.Format("\n\nPhát hiện {0} tham số đang bật nhưng chưa có ảnh chụp truongphatcom (được chỉnh trước khi dùng ứng dụng hoặc thủ công) — sẽ không bị đụng tới.", withoutSnapshotCount)
                     : "";
                 WinTweaker.UI.AxisDialogWindow.ShowInfo(
-                    "Откат твиков",
-                    "Нет применённых твиков с сохранённым исходным снимком для безопасного отката." + extra,
-                    "Снимки не найдены");
+                    "Hoàn tác tinh chỉnh",
+                    "Không có tinh chỉnh nào đã áp dụng có ảnh chụp gốc để hoàn tác an toàn." + extra,
+                    "Không tìm thấy ảnh chụp");
                 return;
             }
 
@@ -3278,22 +3720,22 @@ namespace WinTweaker.ViewModels
             }
 
             string confirmMsg = string.Format(
-                "Вернуть {0} твик(ов) к точным исходным значениям, сохранённым в state.json?\n" +
-                "• Параметры, чьё исходное состояние не сохранялось ({1} шт.), изменены не будут.",
+                "Khôi phục {0} tinh chỉnh về chính xác giá trị gốc đã lưu trong state.json?\n" +
+                "• Các tham số chưa có ảnh chụp gốc ({1} mục) sẽ được giữ nguyên.",
                 targets.Count, withoutSnapshotCount);
 
             bool confirmed = WinTweaker.UI.AxisDialogWindow.ShowConfirm(
-                "Подтверждение массового отката",
-                string.Format("Будет откачено: {0} • Без снимка (не трогаются): {1}", targets.Count, withoutSnapshotCount),
+                "Xác nhận hoàn tác hàng loạt",
+                string.Format("Sẽ hoàn tác: {0} • Không có ảnh chụp (giữ nguyên): {1}", targets.Count, withoutSnapshotCount),
                 confirmMsg,
                 revertPreview,
-                "Откатить все",
-                "Отмена",
+                "Hoàn tác tất cả",
+                "Hủy",
                 true);
 
             if (!confirmed) return;
 
-            this.StatusNotification = string.Format("Откат {0} твиков...", targets.Count);
+            this.StatusNotification = string.Format("Đang hoàn tác {0} tinh chỉnh...", targets.Count);
 
             int revertedCount = 0;
             int errorCount = 0;
@@ -3316,20 +3758,20 @@ namespace WinTweaker.ViewModels
                             {
                                 revertedCount++;
                                 revertStatuses[i] = TweakStatus.Disabled;
-                                resultLines.Add("[ОТКАТ OK] " + tw.Name);
+                                resultLines.Add("[HOÀN TÁC OK] " + tw.Name);
                             }
                             else
                             {
                                 errorCount++;
                                 revertStatuses[i] = this._engine.CheckStatus(tw.Model);
-                                resultLines.Add("[ОШИБКА] " + tw.Name);
+                                resultLines.Add("[LỖI] " + tw.Name);
                             }
                         }
                         catch (Exception ex)
                         {
                             errorCount++;
                             revertStatuses[i] = TweakStatus.Unknown;
-                            resultLines.Add("[ОШИБКА] " + tw.Name + ": " + ex.Message);
+                            resultLines.Add("[LỖI] " + tw.Name + ": " + ex.Message);
                         }
                     }
                 }
@@ -3352,15 +3794,16 @@ namespace WinTweaker.ViewModels
             }
 
             this.OnTweakStateChanged();
+            this.RefreshHealthChecks();
 
-            string resultMsg = string.Format("Откачено: {0}", revertedCount);
-            if (errorCount > 0) resultMsg += string.Format(", ошибок: {0}", errorCount);
+            string resultMsg = string.Format("Đã hoàn tác: {0}", revertedCount);
+            if (errorCount > 0) resultMsg += string.Format(", lỗi: {0}", errorCount);
             this.StatusNotification = resultMsg;
 
             WinTweaker.UI.AxisDialogWindow.ShowBatchReport(
-                "Отчёт о массовом откате",
-                string.Format("Восстановлено: {0} • Ошибок: {1} • Не затронуто без снимка: {2}", revertedCount, errorCount, withoutSnapshotCount),
-                "Операция возврата к сохранённым исходным значениям завершена.",
+                "Báo cáo hoàn tác hàng loạt",
+                string.Format("Đã khôi phục: {0} • Lỗi: {1} • Giữ nguyên (không có ảnh chụp): {2}", revertedCount, errorCount, withoutSnapshotCount),
+                "Đã hoàn tất khôi phục về các giá trị gốc đã lưu.",
                 resultLines,
                 errorCount > 0);
         }
@@ -3372,7 +3815,8 @@ namespace WinTweaker.ViewModels
                 this._allTweaks[i].RefreshFromEngine();
             }
             this.UpdateSummary();
-            this.StatusNotification = "Состояния твиков обновлены из системы.";
+            this.RefreshHealthChecks();
+            this.StatusNotification = "Đã làm mới trạng thái tinh chỉnh từ hệ thống.";
         }
 
         private void OnSaveSettings(object obj)
@@ -3381,7 +3825,7 @@ namespace WinTweaker.ViewModels
             {
                 this._settingsManager.Settings.PingCustomHost = this._pingCustomHost != null ? this._pingCustomHost.Trim() : "";
                 this._settingsManager.Save();
-                this.SettingsSaveNotification = "Настройки успешно сохранены.";
+                this.SettingsSaveNotification = "Đã lưu cài đặt thành công.";
             }
         }
 
@@ -3392,7 +3836,7 @@ namespace WinTweaker.ViewModels
                 this._journalManager.Clear();
                 this.RefreshJournal();
                 this.UpdateRecentJournal();
-                this.StatusNotification = "Журнал очищен.";
+                this.StatusNotification = "Đã xóa nhật ký.";
             }
         }
 
@@ -3425,7 +3869,7 @@ namespace WinTweaker.ViewModels
         {
             if (this._isCreatingRestorePoint) return;
             this.IsCreatingRestorePoint = true;
-            this.RestorePointNotification = "Создание контрольной точки Windows...";
+            this.RestorePointNotification = "Đang tạo điểm khôi phục Windows...";
 
             string resultMsg = "";
             bool ok = false;
@@ -3434,7 +3878,7 @@ namespace WinTweaker.ViewModels
             {
                 try
                 {
-                    string args = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"Checkpoint-Computer -Description 'AXIS Manual Checkpoint' -RestorePointType 'MODIFY_SETTINGS'\"";
+                    string args = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"Checkpoint-Computer -Description 'truongphatcom Manual Checkpoint' -RestorePointType 'MODIFY_SETTINGS'\"";
                     ProcessStartInfo psi = new ProcessStartInfo("powershell.exe", args)
                     {
                         CreateNoWindow = true,
@@ -3448,18 +3892,18 @@ namespace WinTweaker.ViewModels
                         if (proc.ExitCode == 0)
                         {
                             ok = true;
-                            resultMsg = "Точка восстановления успешно создана!";
+                            resultMsg = "Đã tạo điểm khôi phục thành công!";
                         }
                         else
                         {
                             string err = proc.StandardError.ReadToEnd();
-                            resultMsg = "Ошибка создания: " + (string.IsNullOrEmpty(err) ? ("код " + proc.ExitCode) : err.Trim());
+                            resultMsg = "Lỗi khi tạo: " + (string.IsNullOrEmpty(err) ? ("mã " + proc.ExitCode) : err.Trim());
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    resultMsg = "Ошибка: " + ex.Message;
+                    resultMsg = "Lỗi: " + ex.Message;
                 }
             });
 
@@ -3480,13 +3924,13 @@ namespace WinTweaker.ViewModels
             }
             catch (Exception ex)
             {
-                WinTweaker.UI.AxisDialogWindow.ShowWarning("Защита системы", "Не удалось открыть окно параметров защиты: " + ex.Message);
+                WinTweaker.UI.AxisDialogWindow.ShowWarning("Bảo vệ hệ thống", "Không thể mở cửa sổ thuộc tính bảo vệ: " + ex.Message);
             }
         }
 
         private async void OnEnableSystemRestore(object obj)
         {
-            this.RestorePointNotification = "Активация Защиты системы (C:)...";
+            this.RestorePointNotification = "Đang kích hoạt Bảo vệ hệ thống (C:)...";
             await Task.Run(() =>
             {
                 try
@@ -3505,7 +3949,7 @@ namespace WinTweaker.ViewModels
                 catch { }
             });
             this.UpdateRestorePointStatus();
-            this.RestorePointNotification = "Защита системы активирована для диска C:.";
+            this.RestorePointNotification = "Đã bật Bảo vệ hệ thống cho ổ C:.";
         }
 
         private void OnExportSnapshots(object obj)
@@ -3515,21 +3959,21 @@ namespace WinTweaker.ViewModels
                 if (this._stateManager != null && File.Exists(this._stateManager.StateFilePath))
                 {
                     string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-                    string target = Path.Combine(desktop, string.Format("axis_backup_{0:yyyyMMdd_HHmmss}.json", DateTime.Now));
+                    string target = Path.Combine(desktop, string.Format("truongphatcom_backup_{0:yyyyMMdd_HHmmss}.json", DateTime.Now));
                     File.Copy(this._stateManager.StateFilePath, target, true);
                     WinTweaker.UI.AxisDialogWindow.ShowInfo(
-                        "Экспорт снимка AXIS",
-                        "Резервная копия снимка состояния успешно создана на Рабочем столе:\n" + target,
-                        "state.json сохранён");
+                        "Xuất ảnh chụp truongphatcom",
+                        "Đã lưu bản sao lưu ảnh chụp trạng thái ra Desktop:\n" + target,
+                        "Đã lưu state.json");
                 }
                 else
                 {
-                    WinTweaker.UI.AxisDialogWindow.ShowInfo("Экспорт снимка", "Снимки пока не созданы (нет активных твиков с историей).");
+                    WinTweaker.UI.AxisDialogWindow.ShowInfo("Xuất ảnh chụp", "Chưa có ảnh chụp nào (chưa có tinh chỉnh nào được áp dụng).");
                 }
             }
             catch (Exception ex)
             {
-                WinTweaker.UI.AxisDialogWindow.ShowError("Экспорт снимка", "Ошибка при экспорте: " + ex.Message);
+                WinTweaker.UI.AxisDialogWindow.ShowError("Xuất ảnh chụp", "Lỗi khi xuất: " + ex.Message);
             }
         }
 
@@ -3539,41 +3983,41 @@ namespace WinTweaker.ViewModels
             {
                 StringBuilder sb = new StringBuilder();
                 sb.AppendLine("==================================================================");
-                sb.AppendLine("        AXIS 3.0 (2026) — ДИАГНОСТИЧЕСКИЙ ОТЧЕТ СИСТЕМЫ           ");
+                sb.AppendLine("      truongphatcom 3.4 (2026) — BÁO CÁO CHẨN ĐOÁN HỆ THỐNG       ");
                 sb.AppendLine("==================================================================");
-                sb.AppendLine(string.Format("Время отчета: {0:yyyy-MM-dd HH:mm:ss}", DateTime.Now));
-                sb.AppendLine(string.Format("ОС:           {0}", this._osSpec));
-                sb.AppendLine(string.Format("Процессор:    {0}", this._cpuSpec));
-                sb.AppendLine(string.Format("Плата:        {0}", this._motherboardSpec));
-                sb.AppendLine(string.Format("Видеокарта:   {0}", this._gpuSpec));
-                sb.AppendLine(string.Format("Память:       {0}", this._ramSpec));
-                sb.AppendLine(string.Format("Диски:        {0}", this._disksSpec));
+                sb.AppendLine(string.Format("Thời gian:    {0:yyyy-MM-dd HH:mm:ss}", DateTime.Now));
+                sb.AppendLine(string.Format("HĐH:          {0}", this._osSpec));
+                sb.AppendLine(string.Format("Vi xử lý:     {0}", this._cpuSpec));
+                sb.AppendLine(string.Format("Bo mạch chủ:  {0}", this._motherboardSpec));
+                sb.AppendLine(string.Format("Card đồ họa:  {0}", this._gpuSpec));
+                sb.AppendLine(string.Format("RAM:          {0}", this._ramSpec));
+                sb.AppendLine(string.Format("Ổ cứng:       {0}", this._disksSpec));
                 sb.AppendLine("------------------------------------------------------------------");
-                sb.AppendLine("ПОДСИСТЕМЫ ЯДРА И ЗАДЕРЖКИ:");
+                sb.AppendLine("HỆ THỐNG CON NHÂN VÀ ĐỘ TRỄ:");
                 sb.AppendLine(string.Format("• GPU HAGS:                   {0}", this._hagsStatusText));
                 sb.AppendLine(string.Format("• Hardware Flip Queue:        {0}", this._flipQueueStatusText));
                 sb.AppendLine(string.Format("• MMCSS Responsiveness:       {0}", this._mmcssRespText));
                 sb.AppendLine(string.Format("• MMCSS Throttling:           {0}", this._mmcssThrottlingText));
                 sb.AppendLine(string.Format("• Game Mode (WNF):            {0}", this.GameModeShortStatus));
                 sb.AppendLine("------------------------------------------------------------------");
-                sb.AppendLine("СТАТИСТИКА ТВИТОВ AXIS:");
+                sb.AppendLine("THỐNG KÊ TINH CHỈNH truongphatcom:");
                 int activeCount = 0;
                 for (int i = 0; i < this._allTweaks.Count; i++)
                 {
                     if (this._allTweaks[i].Status == TweakStatus.Enabled) activeCount++;
                 }
-                sb.AppendLine(string.Format("• Всего в базе:               {0} твиков (12 категорий)", this._allTweaks.Count));
-                sb.AppendLine(string.Format("• Активно оптимизаций:        {0} ({1:F0}%)", activeCount, this._allTweaks.Count > 0 ? (activeCount * 100.0 / this._allTweaks.Count) : 0));
-                sb.AppendLine(string.Format("• Снимков отката в базе:      {0}", this._stateManager != null ? this._stateManager.SnapshotCount : 0));
-                sb.AppendLine(string.Format("• Защита системы Windows:     {0} (Последняя: {1})", this._systemRestoreStatus, this._lastRestorePointDisplay));
+                sb.AppendLine(string.Format("• Tổng số trong CSDL:         {0} tinh chỉnh (12 danh mục)", this._allTweaks.Count));
+                sb.AppendLine(string.Format("• Đang bật tối ưu:            {0} ({1:F0}%)", activeCount, this._allTweaks.Count > 0 ? (activeCount * 100.0 / this._allTweaks.Count) : 0));
+                sb.AppendLine(string.Format("• Ảnh chụp hoàn tác đã lưu:   {0}", this._stateManager != null ? this._stateManager.SnapshotCount : 0));
+                sb.AppendLine(string.Format("• Bảo vệ hệ thống Windows:    {0} (Gần nhất: {1})", this._systemRestoreStatus, this._lastRestorePointDisplay));
                 sb.AppendLine("==================================================================");
 
                 Clipboard.SetText(sb.ToString());
-                this.SettingsSaveNotification = "Диагностический отчет скопирован в буфер обмена!";
+                this.SettingsSaveNotification = "Đã sao chép báo cáo chẩn đoán vào khay nhớ tạm!";
             }
             catch (Exception ex)
             {
-                WinTweaker.UI.AxisDialogWindow.ShowWarning("Отчет", "Ошибка копирования отчета: " + ex.Message);
+                WinTweaker.UI.AxisDialogWindow.ShowWarning("Báo cáo", "Lỗi khi sao chép báo cáo: " + ex.Message);
             }
         }
 

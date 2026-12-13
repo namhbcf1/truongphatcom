@@ -69,14 +69,14 @@
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock x:Name="TitleText"
-                                   Text="AXIS"
+                                   Text="truongphatcom"
                                    FontFamily="{StaticResource FontDisplay}"
                                    FontSize="15"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource TextPrimary}"
                                    TextTrimming="CharacterEllipsis" />
                         <TextBlock x:Name="SubtitleText"
-                                   Text="Системное уведомление"
+                                   Text="Thông báo hệ thống"
                                    FontSize="11"
                                    Foreground="{DynamicResource TextSecondary}"
                                    Visibility="Collapsed"
@@ -89,7 +89,7 @@
                             Width="28"
                             Height="28"
                             Padding="0"
-                            ToolTip="Закрыть">
+                            ToolTip="Đóng">
                         <TextBlock Text="&#xE711;"
                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                    FontSize="10"
@@ -137,7 +137,7 @@
                                   FontSize="11.5"
                                   FontWeight="SemiBold"
                                   Foreground="{DynamicResource WarningBrush}"
-                                  Content="Включить также настройки повышенного риска / защиты ОС" />
+                                  Content="Áp dụng luôn các thiết lập rủi ro cao / giảm bảo vệ hệ thống" />
                     </Border>
 
                     <!-- Optional Items Preview List (Batch operations / Conflicts / Logs) -->
@@ -180,7 +180,7 @@
                     <Button x:Name="SecondaryButton"
                             Click="SecondaryButton_Click"
                             Style="{StaticResource DangerButtonStyle}"
-                            Content="Откатить"
+                            Content="Hoàn tác"
                             Padding="14,7"
                             Height="32"
                             FontSize="12"
@@ -189,7 +189,7 @@
                     <Button x:Name="CancelButton"
                             Click="CancelButton_Click"
                             Style="{StaticResource FluentButtonStyle}"
-                            Content="Отмена"
+                            Content="Hủy"
                             Padding="14,7"
                             Height="32"
                             FontSize="12"
@@ -198,7 +198,7 @@
                     <Button x:Name="PrimaryButton"
                             Click="PrimaryButton_Click"
                             Style="{StaticResource AccentButtonStyle}"
-                            Content="Понятно"
+                            Content="Đã hiểu"
                             Padding="16,7"
                             Height="32"
                             FontSize="12" />

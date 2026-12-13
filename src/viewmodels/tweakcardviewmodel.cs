@@ -31,6 +31,8 @@ namespace WinTweaker.ViewModels
         private bool _isSelectedForBatch;
         private int _sourceIndex;
         private readonly Action _onSelectionChanged;
+        private bool _isProtectedBySafeGuard;
+        private string _safeGuardReason;
 
         public int SourceIndex
         {
@@ -90,7 +92,7 @@ namespace WinTweaker.ViewModels
             {
                 if (string.IsNullOrEmpty(this._description))
                 {
-                    return "Описание в источнике отсутствует";
+                    return "Không có mô tả trong nguồn";
                 }
                 return this._description;
             }
@@ -126,22 +128,22 @@ namespace WinTweaker.ViewModels
         {
             get
             {
-                if (string.IsNullOrEmpty(this._category)) return "Система";
+                if (string.IsNullOrEmpty(this._category)) return "Hệ thống";
                 switch (this._category.ToLowerInvariant())
                 {
-                    case "security": return "Безопасность";
-                    case "visibility": return "Проводник";
-                    case "system": return "Система";
-                    case "privacy": return "Приватность";
-                    case "network": return "Сеть";
+                    case "security": return "Bảo mật";
+                    case "visibility": return "Trình duyệt tệp";
+                    case "system": return "Hệ thống";
+                    case "privacy": return "Quyền riêng tư";
+                    case "network": return "Mạng";
                     case "nvidia": return "NVIDIA";
                     case "steam": return "Steam";
-                    case "peripheral": return "Периферия";
-                    case "power": return "Питание";
-                    case "cleanup": return "Очистка";
-                    case "affinities": return "Аффинити";
-                    case "policies": return "Политики";
-                    case "misc": return "Дополнительно";
+                    case "peripheral": return "Thiết bị ngoại vi";
+                    case "power": return "Nguồn điện";
+                    case "cleanup": return "Dọn dẹp";
+                    case "affinities": return "Phân luồng CPU";
+                    case "policies": return "Chính sách";
+                    case "misc": return "Khác";
                     default: return this._category;
                 }
             }
@@ -200,9 +202,9 @@ namespace WinTweaker.ViewModels
             {
                 if (this.IsSnapshotMode && !this.HasSnapshotRecord)
                 {
-                    return "Нет сохранённого исходного значения";
+                    return "Chưa có giá trị gốc được lưu";
                 }
-                return "Откатить твик к исходному состоянию";
+                return "Hoàn tác tinh chỉnh về trạng thái ban đầu";
             }
         }
 
@@ -215,7 +217,7 @@ namespace WinTweaker.ViewModels
                     RegistryActionItem act = this._model.registry[0];
                     return string.Format("{0}\\{1}", act.hive, act.path);
                 }
-                return "Нет данных";
+                return "Không có dữ liệu";
             }
         }
 
@@ -227,7 +229,7 @@ namespace WinTweaker.ViewModels
                 {
                     return this._model.registry[0].name;
                 }
-                return "Нет данных";
+                return "Không có dữ liệu";
             }
         }
 
@@ -235,7 +237,7 @@ namespace WinTweaker.ViewModels
         {
             get
             {
-                return !string.IsNullOrEmpty(this.RegistryName) && this.RegistryName != "Нет данных";
+                return !string.IsNullOrEmpty(this.RegistryName) && this.RegistryName != "Không có dữ liệu";
             }
         }
 
@@ -257,7 +259,7 @@ namespace WinTweaker.ViewModels
         {
             get
             {
-                return (this._status == TweakStatus.Enabled) ? "Применить" : "Применить";
+                return (this._status == TweakStatus.Enabled) ? "Áp dụng" : "Áp dụng";
             }
         }
 
@@ -267,9 +269,9 @@ namespace WinTweaker.ViewModels
             {
                 if (this.IsActionTweak)
                 {
-                    return "Применить";
+                    return "Áp dụng";
                 }
-                return "Откатить";
+                return "Hoàn tác";
             }
         }
 
@@ -291,21 +293,72 @@ namespace WinTweaker.ViewModels
             }
         }
 
+        public bool IsGamingOrLatencyPreset
+        {
+            get
+            {
+                if (this._model != null && this._model.presets != null)
+                {
+                    for (int i = 0; i < this._model.presets.Count; i++)
+                    {
+                        if (string.Equals(this._model.presets[i], "gaming", StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(this._model.presets[i], "latency", StringComparison.OrdinalIgnoreCase))
+                        {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+        }
+
+        public bool IsProtectedBySafeGuard
+        {
+            get { return this._isProtectedBySafeGuard; }
+        }
+
+        public string SafeGuardReason
+        {
+            get { return this._safeGuardReason ?? ""; }
+        }
+
+        public bool CanToggle
+        {
+            get { return !this._isBusy && !this._isProtectedBySafeGuard; }
+        }
+
+        public void RefreshSafeGuardState()
+        {
+            bool engineGuard = (this._engine != null && this._engine.EnforceSafeGuard);
+            string reason = null;
+            bool isProt = engineGuard && SafeGuardPolicy.IsProtected(this._model, out reason);
+            this._isProtectedBySafeGuard = isProt;
+            this._safeGuardReason = reason ?? "";
+            if (isProt && this._isSelectedForBatch)
+            {
+                this._isSelectedForBatch = false;
+                this.OnPropertyChanged("IsSelectedForBatch");
+            }
+            this.OnPropertyChanged("IsProtectedBySafeGuard");
+            this.OnPropertyChanged("SafeGuardReason");
+            this.OnPropertyChanged("CanToggle");
+        }
+
         public string RegistryApplyText
         {
             get
             {
                 if (this.IsActionTweak)
                 {
-                    return "Выполнение очистки системы";
+                    return "Thực thi dọn dẹp hệ thống";
                 }
                 if (this._model != null && this._model.registry != null && this._model.registry.Count > 0)
                 {
                     RegistryActionItem act = this._model.registry[0];
-                    string block = !string.IsNullOrEmpty(act.apply_block) ? act.apply_block : "Включено";
-                    return string.Format("{0} (значение: {1})", block, act.apply);
+                    string block = !string.IsNullOrEmpty(act.apply_block) ? act.apply_block : "Đã bật";
+                    return string.Format("{0} (giá trị: {1})", block, act.apply);
                 }
-                return "Нет данных";
+                return "Không có dữ liệu";
             }
         }
 
@@ -315,7 +368,7 @@ namespace WinTweaker.ViewModels
             {
                 if (this.IsActionTweak)
                 {
-                    return "Разовая операция (без отката)";
+                    return "Thao tác một lần (không hoàn tác)";
                 }
                 if (this._model != null && this._model.registry != null && this._model.registry.Count > 0)
                 {
@@ -324,16 +377,16 @@ namespace WinTweaker.ViewModels
                     {
                         if (act.revert.mode == "set")
                         {
-                            return string.Format("Фиксированное (значение: {0})", act.revert.value);
+                            return string.Format("Cố định (giá trị: {0})", act.revert.value);
                         }
                         if (act.revert.mode == "delete")
                         {
-                            return "Удаление параметра";
+                            return "Xóa tham số";
                         }
-                        return "Восстановление из снимка системы";
+                        return "Khôi phục từ ảnh chụp hệ thống";
                     }
                 }
-                return "Восстановление из снимка";
+                return "Khôi phục từ ảnh chụp";
             }
         }
 
@@ -343,17 +396,17 @@ namespace WinTweaker.ViewModels
             {
                 if (this.IsActionTweak)
                 {
-                    return (this._status == TweakStatus.Enabled) ? "Очищено" : "Требуется запуск";
+                    return (this._status == TweakStatus.Enabled) ? "Đã dọn dẹp" : "Cần chạy";
                 }
 
-                // Специальное отображение реального статуса автозапуска Steam
+                // Hiển thị thực tế trạng thái tự khởi động Steam
                 if (string.Equals(this._id, "steam-disable-autorun", StringComparison.OrdinalIgnoreCase))
                 {
                     bool isDis = SteamConfigHelper.IsSteamAutoRunDisabled();
-                    return isDis ? "1 (Автозапуск выключен)" : "0 (Автозапуск включен)";
+                    return isDis ? "1 (Đã tắt tự khởi động)" : "0 (Đang bật tự khởi động)";
                 }
 
-                // Специальное отображение статуса внутриигрового оверлея Steam (реестр или localconfig.vdf)
+                // Hiển thị trạng thái lớp phủ Steam (Registry hoặc localconfig.vdf)
                 if (string.Equals(this._id, "steam-disable-game-overlay", StringComparison.OrdinalIgnoreCase))
                 {
                     if (this._engine != null && this._engine.Store != null && this._engine.Store.ValueExists("HKCU", @"Software\Valve\Steam", "EnableGameOverlay"))
@@ -364,16 +417,16 @@ namespace WinTweaker.ViewModels
                     int? vdfVal = SteamConfigHelper.GetGameOverlaySetting();
                     if (vdfVal.HasValue)
                     {
-                        return vdfVal.Value == 0 ? "0 (Выключен в Steam)" : "1 (Включен в Steam)";
+                        return vdfVal.Value == 0 ? "0 (Đã tắt trong Steam)" : "1 (Đang bật trong Steam)";
                     }
-                    return "Не задано (по умолчанию Steam)";
+                    return "Chưa thiết lập (mặc định Steam)";
                 }
 
                 if (this._engine != null && this._model != null)
                 {
                     return SpecialTweakExecutor.GetLiveDisplayValue(this._model, this._engine.Store, this._engine.IsRealMode);
                 }
-                return (this._status == TweakStatus.Enabled) ? "1 (Активно)" : "0 (Выключено)";
+                return (this._status == TweakStatus.Enabled) ? "1 (Đang bật)" : "0 (Đã tắt)";
             }
         }
 
@@ -381,7 +434,7 @@ namespace WinTweaker.ViewModels
         {
             get
             {
-                if (this.IsActionTweak) return "Разовое действие";
+                if (this.IsActionTweak) return "Thực thi 1 lần";
                 if (this._model != null && this._model.registry != null && this._model.registry.Count > 0)
                 {
                     var act = this._model.registry[0];
@@ -397,16 +450,16 @@ namespace WinTweaker.ViewModels
             {
                 if (this.IsActionTweak)
                 {
-                    return (this._status == TweakStatus.Enabled) ? "Очищено" : "Готово к запуску";
+                    return (this._status == TweakStatus.Enabled) ? "Đã dọn dẹp" : "Sẵn sàng chạy";
                 }
                 switch (this._status)
                 {
-                    case TweakStatus.Enabled: return "Оптимально";
-                    case TweakStatus.Disabled: return "Требуется оптимизация";
-                    case TweakStatus.PartiallyEnabled: return "Частично";
-                    case TweakStatus.Unavailable: return "Не поддерживается";
-                    case TweakStatus.Executing: return "Применение...";
-                    default: return "Неизвестно";
+                    case TweakStatus.Enabled: return "Tối ưu";
+                    case TweakStatus.Disabled: return "Cần tối ưu";
+                    case TweakStatus.PartiallyEnabled: return "Một phần";
+                    case TweakStatus.Unavailable: return "Không hỗ trợ";
+                    case TweakStatus.Executing: return "Đang áp dụng...";
+                    default: return "Không rõ";
                 }
             }
         }
@@ -426,9 +479,9 @@ namespace WinTweaker.ViewModels
         {
             get
             {
-                if (this._requiresReboot) return "Требуется перезагрузка ПК";
-                if (this.Category == "visibility" || this.Category == "appearance") return "Мгновенно (или перезапуск Проводника)";
-                return "Не требуется (мгновенно)";
+                if (this._requiresReboot) return "Cần khởi động lại PC";
+                if (this.Category == "visibility" || this.Category == "appearance") return "Tức thì (hoặc khởi động lại Explorer)";
+                return "Không cần (có hiệu lực ngay)";
             }
         }
 
@@ -440,11 +493,11 @@ namespace WinTweaker.ViewModels
                 {
                     if (this._model.min_build.Value >= 22000)
                     {
-                        return string.Format("Windows 11 (сборка {0}+)", this._model.min_build.Value);
+                        return string.Format("Windows 11 (bản dựng {0}+)", this._model.min_build.Value);
                     }
-                    return string.Format("Windows 10/11 (сборка {0}+)", this._model.min_build.Value);
+                    return string.Format("Windows 10/11 (bản dựng {0}+)", this._model.min_build.Value);
                 }
-                return "Windows 10 / Windows 11 (любая сборка)";
+                return "Windows 10 / Windows 11 (mọi bản dựng)";
             }
         }
 
@@ -452,9 +505,9 @@ namespace WinTweaker.ViewModels
         {
             get
             {
-                if (this.IsActionTweak) return "Разовая операция (очистка временных файлов)";
-                if (this.HasSnapshotRecord) return "Снимок сохранен • Мгновенный откат доступен";
-                return "Поддерживается откат к значениям по умолчанию";
+                if (this.IsActionTweak) return "Thao tác một lần (dọn tệp tạm)";
+                if (this.HasSnapshotRecord) return "Đã lưu ảnh chụp • Có thể hoàn tác tức thì";
+                return "Hỗ trợ hoàn tác về giá trị mặc định";
             }
         }
 
@@ -482,9 +535,9 @@ namespace WinTweaker.ViewModels
             {
                 switch (this._risk)
                 {
-                    case TweakRisk.High: return "Высокий риск";
-                    case TweakRisk.Medium: return "Средний риск";
-                    default: return "Безопасно";
+                    case TweakRisk.High: return "Rủi ro cao";
+                    case TweakRisk.Medium: return "Rủi ro trung bình";
+                    default: return "An toàn";
                 }
             }
         }
@@ -529,6 +582,11 @@ namespace WinTweaker.ViewModels
             get { return this._isChecked; }
             set
             {
+                if (this._isProtectedBySafeGuard)
+                {
+                    this.OnPropertyChanged("IsChecked");
+                    return;
+                }
                 if (this._isChecked != value && !this._isBusy)
                 {
                     this.ExecuteToggleAsync(value);
@@ -539,7 +597,12 @@ namespace WinTweaker.ViewModels
         public bool IsBusy
         {
             get { return this._isBusy; }
-            set { this._isBusy = value; this.OnPropertyChanged("IsBusy"); }
+            set
+            {
+                this._isBusy = value;
+                this.OnPropertyChanged("IsBusy");
+                this.OnPropertyChanged("CanToggle");
+            }
         }
 
         public string StatusMessage
@@ -556,20 +619,20 @@ namespace WinTweaker.ViewModels
                 {
                     switch (this._status)
                     {
-                        case TweakStatus.Enabled: return "Очищено";
-                        case TweakStatus.Disabled: return "Ожидает очистки";
-                        case TweakStatus.Executing: return "Очистка...";
-                        default: return "Ожидает очистки";
+                        case TweakStatus.Enabled: return "Đã dọn";
+                        case TweakStatus.Disabled: return "Chờ dọn";
+                        case TweakStatus.Executing: return "Đang dọn...";
+                        default: return "Chờ dọn";
                     }
                 }
 
                 switch (this._status)
                 {
-                    case TweakStatus.Enabled: return "Включено";
-                    case TweakStatus.Disabled: return "Выключено";
-                    case TweakStatus.Executing: return "Применение...";
-                    case TweakStatus.PartiallyEnabled: return "Частично";
-                    default: return "Неизвестно";
+                    case TweakStatus.Enabled: return "Đang bật";
+                    case TweakStatus.Disabled: return "Đã tắt";
+                    case TweakStatus.Executing: return "Đang áp dụng...";
+                    case TweakStatus.PartiallyEnabled: return "Một phần";
+                    default: return "Không rõ";
                 }
             }
         }
@@ -608,7 +671,7 @@ namespace WinTweaker.ViewModels
                 this._id = model.id;
                 this._name = model.name_ru;
                 this._category = model.category;
-                this._group = string.IsNullOrEmpty(model.group) ? "Основное" : model.group;
+                this._group = string.IsNullOrEmpty(model.group) ? "Cơ bản" : model.group;
                 this._description = model.description_ru != null ? model.description_ru.Trim() : "";
 
                 if (model.source != null)
@@ -636,6 +699,7 @@ namespace WinTweaker.ViewModels
             this.RevertTweakCommand = new RelayCommand(this.OnRevertTweak);
             this.ApplyTweakCommand = new RelayCommand(this.OnApplyTweak);
             this.ExecuteActionCommand = new RelayCommand(this.OnExecuteAction);
+            this.RefreshSafeGuardState();
             this.RefreshFromEngine(false);
         }
 
@@ -656,7 +720,7 @@ namespace WinTweaker.ViewModels
 
         private void OnApplyTweak(object obj)
         {
-            if (this._isBusy) return;
+            if (this._isBusy || this._isProtectedBySafeGuard) return;
             if (!this._isChecked)
             {
                 this.IsChecked = true;
@@ -674,7 +738,7 @@ namespace WinTweaker.ViewModels
             {
                 this.IsBusy = true;
                 this.Status = TweakStatus.Executing;
-                this.StatusMessage = "Откат к исходному состоянию...";
+                this.StatusMessage = "Đang hoàn tác về trạng thái gốc...";
 
                 try
                 {
@@ -682,18 +746,18 @@ namespace WinTweaker.ViewModels
                     if (ok)
                     {
                         this.RefreshFromEngine();
-                        this.StatusMessage = "Успешно возвращено";
+                        this.StatusMessage = "Đã hoàn tác thành công";
                     }
                     else
                     {
                         this.RefreshFromEngine();
-                        this.StatusMessage = "Ошибка отката твика";
+                        this.StatusMessage = "Lỗi khi hoàn tác tinh chỉnh";
                     }
                 }
                 catch (Exception ex)
                 {
                     this.RefreshFromEngine();
-                    this.StatusMessage = "Исключение: " + ex.Message;
+                    this.StatusMessage = "Ngoại lệ: " + ex.Message;
                 }
                 finally
                 {
@@ -724,14 +788,15 @@ namespace WinTweaker.ViewModels
             this._isChecked = (status == TweakStatus.Enabled);
             this._isBusy = (status == TweakStatus.Executing);
             this._statusMessage = (status == TweakStatus.Enabled)
-                ? "Значение активно в системе"
-                : (status == TweakStatus.Unavailable ? "Недоступно на данном ПК" : "Исходное значение в системе");
+                ? "Đang hoạt động trên hệ thống"
+                : (status == TweakStatus.Unavailable ? "Không khả dụng trên máy này" : "Đang ở giá trị gốc của hệ thống");
 
             if (!notifyProperties) return;
 
             this.OnPropertyChanged("Status");
             this.OnPropertyChanged("IsChecked");
             this.OnPropertyChanged("IsBusy");
+            this.OnPropertyChanged("CanToggle");
             this.OnPropertyChanged("StatusMessage");
             this.OnPropertyChanged("StatusBadgeText");
             this.OnPropertyChanged("StatusBadgeColor");
@@ -763,15 +828,15 @@ namespace WinTweaker.ViewModels
 
         private async void ExecuteToggleAsync(bool targetState)
         {
-            if (this._isBusy) return;
+            if (this._isBusy || this._isProtectedBySafeGuard) return;
 
             this.Status = TweakStatus.Executing;
-            this.StatusMessage = targetState ? "Применяется твик..." : "Откат к значениям...";
+            this.StatusMessage = targetState ? "Đang áp dụng..." : "Đang hoàn tác...";
 
             bool success = false;
             try
             {
-                await Task.Delay(150); // Плавная задержка переключения
+                await Task.Delay(150);
 
                 if (this._engine != null && this._model != null)
                 {
@@ -789,21 +854,24 @@ namespace WinTweaker.ViewModels
                     success = true;
                 }
 
+                // Always re-read live OS state from Registry/Services so GUI matches reality
+                this.RefreshFromEngine(true);
+
                 if (success)
                 {
-                    this.Status = targetState ? TweakStatus.Enabled : TweakStatus.Disabled;
-                    this.StatusMessage = targetState ? "Успешно применено" : "Успешно возвращено";
+                    this.StatusMessage = targetState ? "Đã áp dụng thành công" : "Đã hoàn tác thành công";
                 }
                 else
                 {
-                    this.Status = (!targetState) ? TweakStatus.Enabled : TweakStatus.Disabled;
-                    this.StatusMessage = "Ошибка применения операции";
+                    this.StatusMessage = this._isProtectedBySafeGuard
+                        ? "Đã khóa bởi Safe Gaming Mode"
+                        : "Lỗi khi thực thi thao tác";
                 }
             }
             catch (Exception ex)
             {
-                this.Status = (!targetState) ? TweakStatus.Enabled : TweakStatus.Disabled;
-                this.StatusMessage = "Исключение: " + ex.Message;
+                this.RefreshFromEngine(true);
+                this.StatusMessage = "Ngoại lệ: " + ex.Message;
             }
 
             if (this._onStateChanged != null)
@@ -817,7 +885,7 @@ namespace WinTweaker.ViewModels
             if (this._isBusy) return;
             this.IsBusy = true;
             this.Status = TweakStatus.Executing;
-            this.StatusMessage = "Выполняется очистка...";
+            this.StatusMessage = "Đang dọn dẹp...";
 
             try
             {
@@ -833,18 +901,18 @@ namespace WinTweaker.ViewModels
                 if (ok)
                 {
                     this.Status = TweakStatus.Enabled;
-                    this.StatusMessage = "Очистка успешно выполнена";
+                    this.StatusMessage = "Đã dọn dẹp thành công";
                 }
                 else
                 {
                     this.Status = TweakStatus.Disabled;
-                    this.StatusMessage = "Ошибка выполнения очистки";
+                    this.StatusMessage = "Lỗi khi dọn dẹp";
                 }
             }
             catch (Exception ex)
             {
                 this.Status = TweakStatus.Disabled;
-                this.StatusMessage = "Исключение: " + ex.Message;
+                this.StatusMessage = "Ngoại lệ: " + ex.Message;
             }
             finally
             {

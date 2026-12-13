@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Axis / WinTweaker Build Script (.NET Framework 4.x / MSBuild) (NexCore Standard).
+    truongphatcom Build Script (.NET Framework 4.x / MSBuild).
 #>
 [CmdletBinding()]
 param(
@@ -30,7 +30,7 @@ function Write-NexCoreLog {
 }
 
 Write-Host "======================================================================" -ForegroundColor Cyan
-Write-Host "  NexCore | AXIS Build System (.NET Framework 4.x / MSBuild) v1.1" -ForegroundColor Cyan
+Write-Host "  truongphatcom Build System (.NET Framework 4.x / MSBuild) v1.1" -ForegroundColor Cyan
 Write-Host "======================================================================" -ForegroundColor Cyan
 
 try {
@@ -53,7 +53,7 @@ try {
     $tweakerProj = Join-Path $PSScriptRoot "Tweaker.csproj"
     $testsProj = Join-Path $PSScriptRoot "Tests\Tests.csproj"
 
-    Write-NexCoreLog -Level "INFO" -Message "[2/5] Compiling Axis.exe (WPF / BAML / Embedded tweaks.json)..."
+    Write-NexCoreLog -Level "INFO" -Message "[2/5] Compiling truongphatcom.exe (WPF / BAML / Embedded tweaks.json)..."
     $p1 = Start-Process -FilePath $msBuildExe -ArgumentList @($tweakerProj, "/t:Rebuild", "/p:Configuration=Release", "/p:Platform=AnyCPU", "/v:minimal", "/nologo") -Wait -NoNewWindow -PassThru
     if ($p1.ExitCode -ne 0) {
         Write-NexCoreLog -Level "ERROR" -Message "Axis.exe build failed with exit code $($p1.ExitCode)"
@@ -67,11 +67,15 @@ try {
         exit $p2.ExitCode
     }
 
-    $axisExe = Join-Path $distDir "Axis.exe"
+    $axisExe = Join-Path $distDir "truongphatcom.exe"
     $testsExe = Join-Path $distDir "Tests.exe"
     $legacyTweaker = Join-Path $distDir "Tweaker.exe"
+    $legacyAxis = Join-Path $distDir "Axis.exe"
     if (Test-Path -LiteralPath $legacyTweaker) {
         Remove-Item -LiteralPath $legacyTweaker -Force -ErrorAction SilentlyContinue
+    }
+    if (Test-Path -LiteralPath $legacyAxis) {
+        Remove-Item -LiteralPath $legacyAxis -Force -ErrorAction SilentlyContinue
     }
 
     if (-not ((Test-Path -LiteralPath $axisExe) -and (Test-Path -LiteralPath $testsExe))) {
@@ -81,7 +85,7 @@ try {
 
     $s1 = [math]::Round((Get-Item -LiteralPath $axisExe).Length / 1KB, 1)
     $s2 = [math]::Round((Get-Item -LiteralPath $testsExe).Length / 1KB, 1)
-    Write-NexCoreLog -Level "SUCCESS" -Message "[4/5] Built Axis.exe ($s1 KB) and Tests.exe ($s2 KB)"
+    Write-NexCoreLog -Level "SUCCESS" -Message "[4/5] Built truongphatcom.exe ($s1 KB) and Tests.exe ($s2 KB)"
 
     if (-not $SkipVerify) {
         $verifyScript = Join-Path $PSScriptRoot "verify-all.ps1"

@@ -114,7 +114,7 @@ namespace WinTweaker.Engine
                 {
                     if (sub == null)
                     {
-                        throw new InvalidOperationException("Не удалось открыть или создать раздел реестра: " + subkey);
+                        throw new InvalidOperationException("Không thể mở hoặc tạo nhánh Registry: " + subkey);
                     }
                     sub.SetValue(valueName, value, kind);
                 }

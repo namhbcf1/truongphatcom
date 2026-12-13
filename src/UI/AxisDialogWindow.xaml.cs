@@ -25,7 +25,7 @@ namespace WinTweaker.UI
         private readonly Action _primaryAction;
 
         public AxisDialogWindow()
-            : this(AxisDialogKind.Info, "AXIS", null, "", null, null, "ОК", null, null)
+            : this(AxisDialogKind.Info, "truongphatcom", null, "", null, null, "OK", null, null)
         {
         }
 
@@ -47,7 +47,7 @@ namespace WinTweaker.UI
             this._primaryAction = primaryAction;
             this._secondaryAction = secondaryAction;
 
-            this.TitleText.Text = string.IsNullOrEmpty(title) ? "AXIS" : title;
+            this.TitleText.Text = string.IsNullOrEmpty(title) ? "truongphatcom" : title;
             if (!string.IsNullOrEmpty(subtitle))
             {
                 this.SubtitleText.Text = subtitle;
@@ -105,7 +105,7 @@ namespace WinTweaker.UI
                 }
             }
 
-            this.PrimaryButton.Content = string.IsNullOrEmpty(primaryText) ? "ОК" : primaryText;
+            this.PrimaryButton.Content = string.IsNullOrEmpty(primaryText) ? "OK" : primaryText;
             if (primaryIsDanger)
             {
                 Style dangerStyle = this.TryFindResource("DangerButtonStyle") as Style;
@@ -224,7 +224,7 @@ namespace WinTweaker.UI
         {
             if (Application.Current == null) return;
             AxisDialogWindow dlg = new AxisDialogWindow(
-                AxisDialogKind.Info, title, subtitle, message, null, items, "Закрыть", null, null);
+                AxisDialogKind.Info, title, subtitle, message, null, items, "Đóng", null, null);
             Window owner = ResolveOwner();
             if (owner != null) dlg.Owner = owner;
             dlg.ShowDialog();
@@ -234,7 +234,7 @@ namespace WinTweaker.UI
         {
             if (Application.Current == null) return;
             AxisDialogWindow dlg = new AxisDialogWindow(
-                AxisDialogKind.Warning, title, subtitle, message, null, items, "Понятно", null, null);
+                AxisDialogKind.Warning, title, subtitle, message, null, items, "Đã hiểu", null, null);
             Window owner = ResolveOwner();
             if (owner != null) dlg.Owner = owner;
             dlg.ShowDialog();
@@ -244,7 +244,7 @@ namespace WinTweaker.UI
         {
             if (Application.Current == null) return;
             AxisDialogWindow dlg = new AxisDialogWindow(
-                AxisDialogKind.Error, title, subtitle, message, null, null, "Закрыть", null, null);
+                AxisDialogKind.Error, title, subtitle, message, null, null, "Đóng", null, null);
             Window owner = ResolveOwner();
             if (owner != null) dlg.Owner = owner;
             dlg.ShowDialog();
@@ -255,7 +255,7 @@ namespace WinTweaker.UI
             if (Application.Current == null) return;
             AxisDialogWindow dlg = new AxisDialogWindow(
                 hasErrors ? AxisDialogKind.Warning : AxisDialogKind.Success,
-                title, subtitle, message, null, items, "Готово", null, null);
+                title, subtitle, message, null, items, "Hoàn tất", null, null);
             Window owner = ResolveOwner();
             if (owner != null) dlg.Owner = owner;
             dlg.ShowDialog();
@@ -266,8 +266,8 @@ namespace WinTweaker.UI
             string subtitle,
             string message,
             IEnumerable<string> items = null,
-            string confirmText = "Подтвердить",
-            string cancelText = "Отмена",
+            string confirmText = "Xác nhận",
+            string cancelText = "Hủy",
             bool isDanger = false)
         {
             if (Application.Current == null) return false;
@@ -287,8 +287,8 @@ namespace WinTweaker.UI
             IEnumerable<string> items,
             string guardCheckBoxText,
             out bool guardChecked,
-            string confirmText = "Применить",
-            string cancelText = "Отмена")
+            string confirmText = "Áp dụng",
+            string cancelText = "Hủy")
         {
             guardChecked = false;
             if (Application.Current == null) return false;
@@ -312,20 +312,20 @@ namespace WinTweaker.UI
             if (Application.Current == null || card == null) return;
 
             List<KeyValuePair<string, string>> meta = new List<KeyValuePair<string, string>>();
-            meta.Add(new KeyValuePair<string, string>("Категория", card.CategoryDisplayName));
-            meta.Add(new KeyValuePair<string, string>("Рекомендован", card.IsRecommended ? "Да (безопасный профиль)" : "Дополнительный / профильный"));
-            meta.Add(new KeyValuePair<string, string>("Текущее в системе", card.LiveSystemValueText));
-            meta.Add(new KeyValuePair<string, string>("Состояние", card.OptimizationStatusText));
-            meta.Add(new KeyValuePair<string, string>("Целевое значение", card.RecommendedValueText));
-            meta.Add(new KeyValuePair<string, string>("Ограничения и ОС", card.CompatibilityText));
-            meta.Add(new KeyValuePair<string, string>("Перезагрузка", card.RebootRequirementText));
-            meta.Add(new KeyValuePair<string, string>("Откат", card.RollbackCapabilityText));
-            meta.Add(new KeyValuePair<string, string>("Путь реестра", card.RegistryPath));
-            meta.Add(new KeyValuePair<string, string>("Параметр", card.RegistryName));
-            meta.Add(new KeyValuePair<string, string>("Источник", card.SourceLocation));
+            meta.Add(new KeyValuePair<string, string>("Danh mục", card.CategoryDisplayName));
+            meta.Add(new KeyValuePair<string, string>("Khuyến nghị", card.IsRecommended ? "Có (cấu hình an toàn)" : "Bổ sung / chuyên sâu"));
+            meta.Add(new KeyValuePair<string, string>("Giá trị hiện tại", card.LiveSystemValueText));
+            meta.Add(new KeyValuePair<string, string>("Trạng thái", card.OptimizationStatusText));
+            meta.Add(new KeyValuePair<string, string>("Giá trị mục tiêu", card.RecommendedValueText));
+            meta.Add(new KeyValuePair<string, string>("Tương thích HĐH", card.CompatibilityText));
+            meta.Add(new KeyValuePair<string, string>("Khởi động lại", card.RebootRequirementText));
+            meta.Add(new KeyValuePair<string, string>("Hoàn tác", card.RollbackCapabilityText));
+            meta.Add(new KeyValuePair<string, string>("Đường dẫn Registry", card.RegistryPath));
+            meta.Add(new KeyValuePair<string, string>("Tham số", card.RegistryName));
+            meta.Add(new KeyValuePair<string, string>("Nguồn", card.SourceLocation));
 
-            string primaryBtn = card.IsActionTweak ? card.DetailsActionButtonText : "Применить";
-            string revertBtn = (!card.IsActionTweak && card.CanRevert) ? "Откатить" : null;
+            string primaryBtn = card.IsActionTweak ? card.DetailsActionButtonText : "Áp dụng";
+            string revertBtn = (!card.IsActionTweak && card.CanRevert) ? "Hoàn tác" : null;
 
             Action onPrimary = delegate
             {
@@ -355,7 +355,7 @@ namespace WinTweaker.UI
                 meta,
                 null,
                 primaryBtn,
-                "Закрыть",
+                "Đóng",
                 revertBtn,
                 false,
                 onPrimary,

@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Axis Continuous Code, AST, BOM & Tweak Verification Suite (NexCore Standard).
+    truongphatcom Continuous Code, AST, BOM & Tweak Verification Suite.
 #>
 [CmdletBinding()]
 param(
@@ -41,7 +41,7 @@ function Pass-Check([string]$msg) {
 }
 
 Write-Host "======================================================================" -ForegroundColor Cyan
-Write-Host "  NexCore | AXIS Continuous Verification Suite v1.2" -ForegroundColor Cyan
+Write-Host "  truongphatcom Continuous Verification Suite v1.2" -ForegroundColor Cyan
 Write-Host "======================================================================" -ForegroundColor Cyan
 
 try {
@@ -120,19 +120,19 @@ try {
     }
 
     # [3/4] Verify Binary Size & Embedded Resource Parity
-    Write-NexCoreLog -Level "INFO" -Message "[3/4] Checking dist\Axis.exe & embedded tweaks.json parity..."
-    $axisExe = Join-Path $repoRoot "dist\Axis.exe"
+    Write-NexCoreLog -Level "INFO" -Message "[3/4] Checking dist\truongphatcom.exe & embedded tweaks.json parity..."
+    $axisExe = Join-Path $repoRoot "dist\truongphatcom.exe"
     $testsExe = Join-Path $repoRoot "dist\Tests.exe"
 
     if (-not (Test-Path -LiteralPath $axisExe)) {
-        Fail-Check "Missing dist/Axis.exe"
+        Fail-Check "Missing dist/truongphatcom.exe"
     } else {
         $sizeBytes = (Get-Item -LiteralPath $axisExe).Length
         $sizeMB = [math]::Round($sizeBytes / 1MB, 2)
         if ($sizeBytes -ge 5MB) {
-            Fail-Check "Axis.exe exceeds 5 MB limit: $sizeMB MB"
+            Fail-Check "truongphatcom.exe exceeds 5 MB limit: $sizeMB MB"
         } else {
-            Pass-Check "Axis.exe size OK: $sizeMB MB (< 5.0 MB)"
+            Pass-Check "truongphatcom.exe size OK: $sizeMB MB (< 5.0 MB)"
         }
 
         try {
@@ -140,7 +140,7 @@ try {
             $asm = [System.Reflection.Assembly]::Load($asmBytes)
             $resName = $asm.GetManifestResourceNames() | Where-Object { $_ -like "*tweaks.json" } | Select-Object -First 1
             if (-not $resName) {
-                Fail-Check "Embedded tweaks.json resource not found inside Axis.exe"
+                Fail-Check "Embedded tweaks.json resource not found inside truongphatcom.exe"
             } else {
                 $stream = $asm.GetManifestResourceStream($resName)
                 $ms = New-Object System.IO.MemoryStream
@@ -160,13 +160,13 @@ try {
                     $sha.Dispose()
                 }
                 if ($h1 -ne $h2) {
-                    Fail-Check "Embedded tweaks.json in Axis.exe is OUT OF SYNC with data/tweaks.json"
+                    Fail-Check "Embedded tweaks.json in truongphatcom.exe is OUT OF SYNC with data/tweaks.json"
                 } else {
                     Pass-Check "Embedded tweaks.json matches data/tweaks.json byte-for-byte (SHA-256 verified)"
                 }
             }
         } catch {
-            Fail-Check "Failed to inspect embedded resource in Axis.exe: $($_.Exception.Message)"
+            Fail-Check "Failed to inspect embedded resource in truongphatcom.exe: $($_.Exception.Message)"
         }
     }
 

@@ -30,7 +30,7 @@ namespace WinTweaker.Engine
             this.IsGrouped = true;
             this.SortMode = 0;
             this.GroupExpandedStates = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-            this.GroupExpandedStates["Основное"] = true;
+            this.GroupExpandedStates["Cơ bản"] = true;
         }
     }
 
@@ -89,7 +89,7 @@ namespace WinTweaker.Engine
                 if (this._settings.GroupExpandedStates == null)
                 {
                     this._settings.GroupExpandedStates = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-                    this._settings.GroupExpandedStates["Основное"] = true;
+                    this._settings.GroupExpandedStates["Cơ bản"] = true;
                 }
                 if (string.IsNullOrEmpty(this._settings.TextRenderingMode))
                 {
@@ -102,7 +102,7 @@ namespace WinTweaker.Engine
         {
             if (this._isTestMode && StateManager.IsProgramDataPath(this._filePath))
             {
-                throw new InvalidOperationException("В тестовом режиме запись в %ProgramData%\\Tweaker запрещена на уровне кода.");
+                throw new InvalidOperationException("Ở chế độ thử nghiệm, không được phép ghi vào %ProgramData%\\Tweaker.");
             }
 
             try

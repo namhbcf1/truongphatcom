@@ -53,6 +53,9 @@
     <Compile Include="..\src\Common\NativeMethods.cs" />
     <Compile Include="..\src\Common\RegistryWatcher.cs" />
     <Compile Include="..\src\Engine\IRegistryStore.cs" />
+    <Compile Include="..\src\Engine\SafeGuardPolicy.cs" />
+    <Compile Include="..\src\Engine\SystemHealthService.cs" />
+    <Compile Include="..\src\Engine\TelemetryService.cs" />
     <Compile Include="..\src\Engine\StateManager.cs" />
     <Compile Include="..\src\Engine\JournalManager.cs" />
     <Compile Include="..\src\Engine\SettingsManager.cs" />

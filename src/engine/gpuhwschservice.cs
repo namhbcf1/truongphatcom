@@ -24,19 +24,19 @@ namespace WinTweaker.Engine
         public GpuHwschState()
         {
             this.DeviceName = "DISPLAY1";
-            this.AdapterString = "Видеокарта";
+            this.AdapterString = "Card đồ họa";
             this.AdapterLuidLow = 0;
             this.AdapterLuidHigh = 0;
             this.IsWddm29Supported = false;
             this.IsHagsEnabled = false;
             this.HagsDriverSupportState = 0;
-            this.HagsStatusDisplay = "Не поддерживается";
+            this.HagsStatusDisplay = "Không hỗ trợ";
             this.IsWddm30Supported = false;
             this.IsFlipQueueEnabled = false;
             this.FlipQueueDriverSupportState = 0;
             this.IsDisplayableSupported = false;
-            this.FlipQueueStatusDisplay = "Не поддерживается";
-            this.SummaryDisplay = "HAGS: Нет данных";
+            this.FlipQueueStatusDisplay = "Không hỗ trợ";
+            this.SummaryDisplay = "HAGS: Không có dữ liệu";
             this.HasActiveGpu = false;
         }
     }
@@ -182,11 +182,11 @@ namespace WinTweaker.Engine
                             uint caps29 = (uint)Marshal.ReadInt32(pCaps29);
                             state.HagsDriverSupportState = caps29 & 3u;
                             state.IsHagsEnabled = ((caps29 >> 2) & 1u) == 1;
-                            state.HagsStatusDisplay = state.IsHagsEnabled ? "Активен (WDDM 2.9)" : "Отключен в системе";
+                            state.HagsStatusDisplay = state.IsHagsEnabled ? "Đang bật (WDDM 2.9)" : "Đã tắt trên hệ thống";
                         }
                         else
                         {
-                            state.HagsStatusDisplay = "Драйвер не поддерживает WDDM 2.9";
+                            state.HagsStatusDisplay = "Driver không hỗ trợ WDDM 2.9";
                         }
                     }
                     finally
@@ -215,11 +215,11 @@ namespace WinTweaker.Engine
                             state.FlipQueueDriverSupportState = caps30 & 3u;
                             state.IsFlipQueueEnabled = ((caps30 >> 2) & 1u) == 1;
                             state.IsDisplayableSupported = ((caps30 >> 3) & 1u) == 1;
-                            state.FlipQueueStatusDisplay = state.IsFlipQueueEnabled ? "Активна (WDDM 3.0)" : "Отключена в системе";
+                            state.FlipQueueStatusDisplay = state.IsFlipQueueEnabled ? "Đang bật (WDDM 3.0)" : "Đã tắt trên hệ thống";
                         }
                         else
                         {
-                            state.FlipQueueStatusDisplay = "Драйвер не поддерживает WDDM 3.0";
+                            state.FlipQueueStatusDisplay = "Driver không hỗ trợ WDDM 3.0";
                         }
                     }
                     finally
@@ -228,8 +228,8 @@ namespace WinTweaker.Engine
                     }
 
                     state.SummaryDisplay = string.Format("HAGS: {0} | FlipQueue: {1}",
-                        state.IsHagsEnabled ? "Вкл" : "Выкл",
-                        state.IsFlipQueueEnabled ? "Вкл" : "Выкл");
+                        state.IsHagsEnabled ? "Bật" : "Tắt",
+                        state.IsFlipQueueEnabled ? "Bật" : "Tắt");
 
                     var close = new D3DKMT_CLOSEADAPTER { hAdapter = open.hAdapter };
                     D3DKMTCloseAdapter(ref close);

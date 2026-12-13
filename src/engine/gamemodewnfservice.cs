@@ -21,14 +21,14 @@ namespace WinTweaker.Engine
         public GameModeState()
         {
             this.ActiveGamePid = 0;
-            this.ActiveGameProcessName = "Отсутствует";
+            this.ActiveGameProcessName = "Không có";
             this.PowerProfileLowValue = 1;
             this.IsPowerProfileActive = false;
             this.ForegroundPid = 0;
-            this.ForegroundProcessName = "Нет данных";
+            this.ForegroundProcessName = "Không có dữ liệu";
             this.CpuSetCount = 0;
-            this.CpuSetIdsDisplay = "Не назначены";
-            this.StatusSummary = "Game Mode: Ожидание игры";
+            this.CpuSetIdsDisplay = "Chưa gán";
+            this.StatusSummary = "Game Mode: Đang chờ game";
             this.IsGameRunning = false;
         }
     }
@@ -177,13 +177,13 @@ namespace WinTweaker.Engine
                             }
                             else
                             {
-                                state.CpuSetIdsDisplay = "0 (Все ядра)";
+                                state.CpuSetIdsDisplay = "0 (Tất cả nhân)";
                             }
                         }
                     }
                     catch
                     {
-                        state.CpuSetIdsDisplay = "Недоступно";
+                        state.CpuSetIdsDisplay = "Không khả dụng";
                     }
                     finally
                     {
@@ -191,16 +191,16 @@ namespace WinTweaker.Engine
                     }
                 }
 
-                state.StatusSummary = string.Format("Game Mode: Активен для {0} (WNF={1})", state.ActiveGameProcessName, powerLow);
+                state.StatusSummary = string.Format("Game Mode: Đang bật cho {0} (WNF={1})", state.ActiveGameProcessName, powerLow);
             }
             else
             {
                 state.IsGameRunning = false;
-                state.ActiveGameProcessName = "Нет активных игр";
+                state.ActiveGameProcessName = "Không có game đang chạy";
                 state.CpuSetIdsDisplay = "—";
                 state.StatusSummary = (powerLow == 3)
-                    ? "Game Mode: Профиль WNF активен (фоновый)"
-                    : "Game Mode: Ожидание игры (WNF=1)";
+                    ? "Game Mode: Cấu hình WNF đang bật (nền)"
+                    : "Game Mode: Đang chờ game (WNF=1)";
             }
 
             return state;

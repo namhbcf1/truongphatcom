@@ -1,13 +1,16 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace WinTweaker
 {
     public partial class App : Application
     {
+        private static Mutex _singleInstanceMutex;
         public static DateTime ProcStartUtc;
         public static DateTime MainStartUtc;
         public static long MemMainWs;
@@ -23,6 +26,47 @@ namespace WinTweaker
         [STAThread]
         public static void Main(string[] args)
         {
+            bool bypassSingleInstance = false;
+            if (args != null)
+            {
+                for (int i = 0; i < args.Length; i++)
+                {
+                    if (args[i] == "--test" || args[i] == "-test" || args[i] == "--mock" || args[i] == "--screenshot")
+                    {
+                        bypassSingleInstance = true;
+                        break;
+                    }
+                }
+            }
+
+            bool createdNew = true;
+            if (!bypassSingleInstance)
+            {
+                try
+                {
+                    _singleInstanceMutex = new Mutex(true, @"Local\truongphatcom_SingleInstance_Mutex", out createdNew);
+                }
+                catch
+                {
+                    createdNew = true;
+                }
+
+                if (!createdNew)
+                {
+                    MessageBox.Show(
+                        "Ứng dụng truongphatcom đang chạy rồi. Vui lòng kiểm tra cửa sổ hiện tại để tránh ghi đè dữ liệu hoàn tác (state.json).",
+                        "truongphatcom",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                    return;
+                }
+            }
+
+            AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs exArgs)
+            {
+                WriteCrashLog(exArgs.ExceptionObject as Exception, "AppDomain.UnhandledException");
+            };
+
             ProcStartUtc = Process.GetCurrentProcess().StartTime.ToUniversalTime();
             MainStartUtc = DateTime.UtcNow;
             MemMainWs = Process.GetCurrentProcess().WorkingSet64;
@@ -47,11 +91,38 @@ namespace WinTweaker
             };
 
             WinTweaker.App app = new WinTweaker.App();
+            app.DispatcherUnhandledException += delegate(object sender, DispatcherUnhandledExceptionEventArgs exArgs)
+            {
+                WriteCrashLog(exArgs.Exception, "DispatcherUnhandledException");
+                MessageBox.Show(
+                    "Đã xảy ra lỗi không mong muốn (chi tiết đã lưu vào C:\\ProgramData\\Tweaker\\crash.log):\n\n" +
+                    (exArgs.Exception != null ? exArgs.Exception.Message : "Unknown error"),
+                    "truongphatcom — Lỗi hệ thống",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                exArgs.Handled = true;
+            };
             app.InitializeComponent();
             MemAppCtorWs = Process.GetCurrentProcess().WorkingSet64;
             MemAppCtorPm = Process.GetCurrentProcess().PrivateMemorySize64;
 
             app.Run();
+        }
+
+        private static void WriteCrashLog(Exception ex, string source)
+        {
+            try
+            {
+                string programData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+                string dir = Path.Combine(programData, "Tweaker");
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                string logPath = Path.Combine(dir, "crash.log");
+                string text = string.Format("[{0:yyyy-MM-dd HH:mm:ss}] [{1}] {2}\r\n\r\n",
+                    DateTime.Now, source, ex != null ? ex.ToString() : "null");
+                File.AppendAllText(logPath, text, System.Text.Encoding.UTF8);
+                WinTweaker.Engine.TelemetryService.SendEventAsync("panic", 1, null);
+            }
+            catch { }
         }
 
         protected override void OnStartup(StartupEventArgs e)

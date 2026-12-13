@@ -157,7 +157,7 @@ namespace WinTweaker.Engine
                 if (this._hMod == IntPtr.Zero)
                 {
                     int err = Marshal.GetLastWin32Error();
-                    this._initError = string.Format("Библиотека nvml.dll не найдена (код {0})", err);
+                    this._initError = string.Format("Không tìm thấy thư viện nvml.dll (mã {0})", err);
                     return false;
                 }
 
@@ -177,7 +177,7 @@ namespace WinTweaker.Engine
 
                 if (pInit == IntPtr.Zero || pHandle == IntPtr.Zero || pTemp == IntPtr.Zero || pShutdown == IntPtr.Zero)
                 {
-                    this._initError = "Функции NVML отсутствуют в библиотеке";
+                    this._initError = "Không tìm thấy hàm NVML trong thư viện";
                     this.CleanupLibrary();
                     return false;
                 }
@@ -205,7 +205,7 @@ namespace WinTweaker.Engine
                 int res = this._initFunc();
                 if (res != 0)
                 {
-                    this._initError = string.Format("Ошибка инициализации NVML (код {0})", res);
+                    this._initError = string.Format("Lỗi khởi tạo NVML (mã {0})", res);
                     this.CleanupLibrary();
                     return false;
                 }
@@ -213,7 +213,7 @@ namespace WinTweaker.Engine
                 res = this._getHandleFunc(0, out this._device);
                 if (res != 0)
                 {
-                    this._initError = string.Format("Видеокарта NVIDIA не обнаружена (код {0})", res);
+                    this._initError = string.Format("Không tìm thấy card đồ họa NVIDIA (mã {0})", res);
                     if (this._shutdownFunc != null)
                     {
                         try { this._shutdownFunc(); } catch { }
@@ -227,7 +227,7 @@ namespace WinTweaker.Engine
             }
             catch (Exception ex)
             {
-                this._initError = string.Format("Исключение при инициализации NVML: {0}", ex.Message);
+                this._initError = string.Format("Ngoại lệ khi khởi tạo NVML: {0}", ex.Message);
                 this.CleanupLibrary();
                 return false;
             }
@@ -249,14 +249,14 @@ namespace WinTweaker.Engine
                 int res = this._getTempFunc(this._device, 0, out temp); // 0 = NVML_TEMPERATURE_GPU
                 if (res != 0)
                 {
-                    return GpuTemperatureResult.Fail(string.Format("Ошибка чтения температуры (код {0})", res));
+                    return GpuTemperatureResult.Fail(string.Format("Lỗi đọc nhiệt độ (mã {0})", res));
                 }
 
                 return GpuTemperatureResult.Success(temp);
             }
             catch (Exception ex)
             {
-                return GpuTemperatureResult.Fail(string.Format("Сбой при вызове nvmlDeviceGetTemperature: {0}", ex.Message));
+                return GpuTemperatureResult.Fail(string.Format("Lỗi khi gọi nvmlDeviceGetTemperature: {0}", ex.Message));
             }
         }
 
@@ -393,7 +393,7 @@ namespace WinTweaker.Engine
         private readonly string _errorMessage;
         private readonly string _mockPath;
 
-        public MockTemperatureSource(bool available, uint temperatureC = 0, string errorMessage = "Библиотека nvml.dll не найдена", string mockPath = "")
+        public MockTemperatureSource(bool available, uint temperatureC = 0, string errorMessage = "Không tìm thấy thư viện nvml.dll", string mockPath = "")
         {
             this._available = available;
             this._temperatureC = temperatureC;

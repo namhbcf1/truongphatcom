@@ -2,12 +2,12 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 
-[assembly: AssemblyTitle("AXIS")]
-[assembly: AssemblyDescription("AXIS — Нативный оптимизатор ядра, сети, GPU и приватности Windows 10/11 (2026)")]
+[assembly: AssemblyTitle("truongphatcom")]
+[assembly: AssemblyDescription("truongphatcom — Công cụ tối ưu hóa Windows 10/11 chuyên game an toàn")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Vektor010")]
-[assembly: AssemblyProduct("AXIS")]
-[assembly: AssemblyCopyright("Copyright (C) 2026 Vektor010")]
+[assembly: AssemblyCompany("truongphatcom")]
+[assembly: AssemblyProduct("truongphatcom")]
+[assembly: AssemblyCopyright("Copyright (C) 2026 truongphatcom")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

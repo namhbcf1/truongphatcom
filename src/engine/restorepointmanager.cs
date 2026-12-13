@@ -213,10 +213,9 @@ namespace WinTweaker.Engine
 
         public bool EnsureRestorePoint(string description, JournalManager journal, out string message)
         {
-            // 0. Защитная блокировка: в тестовом режиме точка восстановления пропускается
             if (!this._isRealMode)
             {
-                message = "Точка восстановления: пропущена (тестовый режим).";
+                message = "Điểm khôi phục: đã bỏ qua (chế độ thử nghiệm).";
                 if (journal != null)
                 {
                     journal.Log("INFO", "", message);
@@ -224,10 +223,9 @@ namespace WinTweaker.Engine
                 return false;
             }
 
-            // 1. Проверка доступности Защиты системы
             if (!this.IsSystemRestoreAvailable())
             {
-                message = "Защита системы (SystemRestore) отключена в Windows. Создание точки восстановления пропущено, применение твика не блокируется.";
+                message = "Bảo vệ hệ thống (SystemRestore) đang tắt trong Windows. Bỏ qua tạo điểm khôi phục, vẫn tiếp tục áp dụng tinh chỉnh.";
                 if (journal != null)
                 {
                     journal.Log("WARN", "", message);
@@ -235,7 +233,6 @@ namespace WinTweaker.Engine
                 return false;
             }
 
-            // 2. Проверка 24-часового лимита Windows
             DateTime? lastPoint = this.GetLastRestorePointUtc();
             if (lastPoint.HasValue)
             {
@@ -243,7 +240,7 @@ namespace WinTweaker.Engine
                 if (elapsed < Cooldown)
                 {
                     TimeSpan remaining = Cooldown - elapsed;
-                    message = string.Format("Точка восстановления создана менее 24 часов назад. До следующей попытки: {0:hh\\:mm}.", remaining);
+                    message = string.Format("Điểm khôi phục đã được tạo dưới 24 giờ trước. Thử lại sau: {0:hh\\:mm}.", remaining);
                     if (journal != null)
                     {
                         journal.Log("INFO", "", message);
@@ -252,7 +249,6 @@ namespace WinTweaker.Engine
                 }
             }
 
-            // 3. Вызов Checkpoint-Computer через IProcessRunner
             string args = string.Format("-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"Checkpoint-Computer -Description '{0}' -RestorePointType 'MODIFY_SETTINGS'\"", description);
             string stdout, stderr;
             int exitCode = this._processRunner.Run("powershell.exe", args, out stdout, out stderr);
@@ -260,7 +256,7 @@ namespace WinTweaker.Engine
             if (exitCode == 0)
             {
                 this.SetLastRestorePointUtc(this._clock.UtcNow);
-                message = "Точка восстановления успешно создана (Checkpoint-Computer).";
+                message = "Đã tạo điểm khôi phục thành công (Checkpoint-Computer).";
                 if (journal != null)
                 {
                     journal.Log("INFO", "", message);
@@ -269,8 +265,8 @@ namespace WinTweaker.Engine
             }
             else
             {
-                string err = string.IsNullOrEmpty(stderr) ? ("код " + exitCode) : stderr.Trim();
-                message = "Ошибка при создании точки восстановления Checkpoint-Computer: " + err;
+                string err = string.IsNullOrEmpty(stderr) ? ("mã " + exitCode) : stderr.Trim();
+                message = "Lỗi khi tạo điểm khôi phục Checkpoint-Computer: " + err;
                 if (journal != null)
                 {
                     // При ошибке Checkpoint-Computer пишется WARN, чтобы не блокировать применение твика

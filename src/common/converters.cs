@@ -11,7 +11,7 @@ namespace WinTweaker.Common
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             CollectionViewGroup group = value as CollectionViewGroup;
-            if (group == null || group.Items == null) return "включено 0";
+            if (group == null || group.Items == null) return "đang bật 0";
             int enabled = 0;
             for (int i = 0; i < group.Items.Count; i++)
             {
@@ -21,7 +21,7 @@ namespace WinTweaker.Common
                     enabled++;
                 }
             }
-            return string.Format("включено {0}", enabled);
+            return string.Format("đang bật {0}", enabled);
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

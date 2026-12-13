@@ -146,7 +146,7 @@ namespace WinTweaker.Engine
         {
             if (this._isTestMode && IsProgramDataPath(this._filePath))
             {
-                throw new InvalidOperationException("В тестовом режиме запись в %ProgramData%\\Tweaker запрещена на уровне кода.");
+                throw new InvalidOperationException("Ở chế độ thử nghiệm, không được phép ghi vào %ProgramData%\\Tweaker.");
             }
 
             lock (this._batchLock)

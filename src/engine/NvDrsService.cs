@@ -128,7 +128,7 @@ namespace WinTweaker.Engine
         {
             matchedCount = 0;
             totalCount = MinimalProfileEntries.Length;
-            summary = "Недоступно (нет NVIDIA GPU)";
+            summary = "Không khả dụng (không có NVIDIA GPU)";
 
             if (!IsAvailable()) return false;
 
@@ -179,7 +179,7 @@ namespace WinTweaker.Engine
                 if (destroySess != null && hSession != IntPtr.Zero) destroySess(hSession);
                 if (unload != null) try { unload(); } catch { }
 
-                summary = string.Format("DRS: {0}/{1} параметров", matchedCount, totalCount);
+                summary = string.Format("DRS: {0}/{1} tham số", matchedCount, totalCount);
                 return true;
             }
             catch
@@ -191,7 +191,7 @@ namespace WinTweaker.Engine
         public static bool ApplyMinimalProfile(out string snapshotSerialized, out string detail)
         {
             snapshotSerialized = "";
-            detail = "nvapi64.dll недоступна";
+            detail = "nvapi64.dll không khả dụng";
             if (!IsAvailable()) return false;
 
             IntPtr hSession = IntPtr.Zero;
@@ -248,7 +248,7 @@ namespace WinTweaker.Engine
 
                 int saveRc = saveSettings(hSession);
                 snapshotSerialized = snap.ToString();
-                detail = string.Format("Применено {0}/{1} DRS-настроек Base Profile (save={2})", setCount, MinimalProfileEntries.Length, saveRc);
+                detail = string.Format("Đã áp dụng {0}/{1} thiết lập DRS Base Profile (save={2})", setCount, MinimalProfileEntries.Length, saveRc);
                 return saveRc == NVAPI_OK;
             }
             finally
@@ -262,7 +262,7 @@ namespace WinTweaker.Engine
 
         public static bool RevertMinimalProfile(string snapshotSerialized, out string detail)
         {
-            detail = "nvapi64.dll недоступна";
+            detail = "nvapi64.dll không khả dụng";
             if (!IsAvailable()) return false;
 
             IntPtr hSession = IntPtr.Zero;
@@ -321,7 +321,7 @@ namespace WinTweaker.Engine
                 }
 
                 int saveRc = saveSettings(hSession);
-                detail = string.Format("DRS Base Profile восстановлен (save={0})", saveRc);
+                detail = string.Format("Đã khôi phục DRS Base Profile (save={0})", saveRc);
                 return saveRc == NVAPI_OK;
             }
             finally

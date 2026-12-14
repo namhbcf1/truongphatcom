@@ -2321,9 +2321,17 @@ namespace WinTweaker.Tests
         {
             RestorePointManager mockRpm = new RestorePointManager(isRealMode: false);
             List<HealthCheckItem> checks = SystemHealthService.GetHealthChecks(mockRpm);
-            Assert(checks != null && checks.Count == 6,
-                "SystemHealthService_HealthChecksCount: Trả về đúng 6 mục kiểm tra sức khỏe",
+            Assert(checks != null && checks.Count == 7,
+                "SystemHealthService_HealthChecksCount: Trả về đúng 7 mục kiểm tra sức khỏe",
                 "count=" + (checks != null ? checks.Count : 0));
+
+            TweakItem probeTweak = new TweakItem { id = "network-disable-active-probing", category = "network" };
+            TweakItem pollTweak = new TweakItem { id = "network-disable-passive-polling", category = "network" };
+            TweakItem daTweak = new TweakItem { id = "network-directaccess-passive-mode", category = "network" };
+            Assert(SafeGuardPolicy.IsProtected(probeTweak) &&
+                   SafeGuardPolicy.IsProtected(pollTweak) &&
+                   SafeGuardPolicy.IsProtected(daTweak),
+                "SafeGuardPolicy_NcsiProtected: Các tinh chỉnh tắt NCSI đều bị khóa bảo vệ tránh lỗi ảo No Internet");
 
             bool allHaveVietnameseNames = checks != null;
             if (checks != null)

@@ -44,6 +44,9 @@ namespace WinTweaker.Engine
         private const string DefenderRtpPolicyPath = @"SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection";
         private const string SrPolicyPath = @"SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore";
         private const string SrCurrentPath = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore";
+        private const string NcsiPolicyPath = @"SOFTWARE\Policies\Microsoft\Windows\NetworkConnectivityStatusIndicator";
+        private const string NcaPolicyPath = @"SOFTWARE\Policies\Microsoft\Windows\NetworkConnectivityAssistant";
+        private const string NlaInternetPath = @"SYSTEM\CurrentControlSet\Services\NlaSvc\Parameters\Internet";
 
         [StructLayout(LayoutKind.Sequential)]
         private struct SYSTEM_POWER_STATUS
@@ -174,6 +177,25 @@ namespace WinTweaker.Engine
                     ? "Có thể tạo điểm khôi phục Windows tự động trước khi tinh chỉnh"
                     : "System Restore đang tắt trong Windows — bấm 'Bật lại' để kích hoạt",
                 IsHealthy = srAvailable,
+                CanToggle = true
+            });
+
+            // 7. Trạng thái mạng Windows (NCSI — tránh lỗi ảo "No Internet, secured")
+            int? ncsiNoProbe = ReadHklmDword(NcsiPolicyPath, "NoActiveProbe");
+            int? ncsiNoPoll = ReadHklmDword(NcsiPolicyPath, "DisablePassivePolling");
+            int? ncsiPassive = ReadHklmDword(NcsiPolicyPath, "PassiveMode");
+            int? ncaPassive = ReadHklmDword(NcaPolicyPath, "PassiveMode");
+            int? nlaActiveProbe = ReadHklmDword(NlaInternetPath, "EnableActiveProbing");
+            bool ncsiHealthy = ncsiNoProbe != 1 && ncsiNoPoll != 1 && ncsiPassive != 1 && ncaPassive != 1 && nlaActiveProbe != 0;
+            items.Add(new HealthCheckItem
+            {
+                Key = "ncsi",
+                Name = "Trạng thái mạng (NCSI)",
+                StatusText = ncsiHealthy ? "Hoạt động" : "Đang bị tắt thăm dò",
+                Detail = ncsiHealthy
+                    ? "Windows kiểm tra kết nối Internet chính xác (không báo lỗi ảo No Internet)"
+                    : "NCSI đang bị tắt (NoActiveProbe/DisablePassivePolling=1) làm Wi-Fi/LAN báo 'No Internet' giả — bấm 'Bật lại' để sửa",
+                IsHealthy = ncsiHealthy,
                 CanToggle = true
             });
 
@@ -372,6 +394,35 @@ namespace WinTweaker.Engine
                 {
                     message = "Secure Boot chỉ có thể bật/tắt trực tiếp trong BIOS/UEFI của máy tính.";
                     return false;
+                }
+                else if (k == "ncsi")
+                {
+                    if (enable)
+                    {
+                        DeleteHklmValue(NcsiPolicyPath, "NoActiveProbe");
+                        DeleteHklmValue(NcsiPolicyPath, "DisablePassivePolling");
+                        DeleteHklmValue(NcsiPolicyPath, "PassiveMode");
+                        DeleteHklmValue(NcaPolicyPath, "PassiveMode");
+                        SetHklmDword(NlaInternetPath, "EnableActiveProbing", 1);
+
+                        string err;
+                        RunCommandSilent("ipconfig.exe", "/flushdns", out err);
+                        RunCommandSilent("gpupdate.exe", "/target:computer /force", out err);
+                        message = "Đã bật lại kiểm tra trạng thái mạng Windows (NCSI). Nếu biểu tượng Wi-Fi/mạng vẫn hiện dấu chấm than, hãy ngắt kết nối rồi kết nối lại mạng hoặc khởi động lại máy.";
+                        return true;
+                    }
+                    else
+                    {
+                        bool ok1 = SetHklmDword(NcsiPolicyPath, "NoActiveProbe", 1);
+                        bool ok2 = SetHklmDword(NcsiPolicyPath, "DisablePassivePolling", 1);
+                        if (!ok1 && !ok2)
+                        {
+                            message = "Không thể tắt NCSI (yêu cầu quyền Administrator).";
+                            return false;
+                        }
+                        message = "Đã tắt thăm dò NCSI (cảnh báo: Windows có thể báo 'No Internet' ảo).";
+                        return true;
+                    }
                 }
                 else
                 {

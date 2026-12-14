@@ -70,10 +70,22 @@ namespace WinTweaker.Engine
                 return true;
             }
 
-            // 6. Printers / Print Spooler
+            // 6. Printers / Print Spooler & LAN/NCSI connectivity
             if (ContainsAny(id, "printer", "printing", "spooler", "print-"))
             {
                 reason = "Bảo vệ: Máy in (Print Spooler)";
+                return true;
+            }
+
+            if (ContainsAny(id, "active-probing", "passive-polling", "directaccess-passive-mode", "nca-passive-mode", "ncsi"))
+            {
+                reason = "Bảo vệ: Trạng thái mạng Windows NCSI (tránh lỗi ảo No Internet)";
+                return true;
+            }
+
+            if (ContainsAny(id, "disable-ipv6", "disable-mdns"))
+            {
+                reason = "Bảo vệ: Mạng LAN, Máy in Wi-Fi & Microsoft Store";
                 return true;
             }
 

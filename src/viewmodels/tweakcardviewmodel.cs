@@ -457,7 +457,7 @@ namespace WinTweaker.ViewModels
                     case TweakStatus.Enabled: return "Tối ưu";
                     case TweakStatus.Disabled: return "Cần tối ưu";
                     case TweakStatus.PartiallyEnabled: return "Một phần";
-                    case TweakStatus.Unavailable: return "Không hỗ trợ";
+                    case TweakStatus.Unavailable: return "Không có trên máy";
                     case TweakStatus.Executing: return "Đang áp dụng...";
                     default: return "Không rõ";
                 }

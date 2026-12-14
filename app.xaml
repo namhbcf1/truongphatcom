@@ -160,35 +160,6 @@
             </Grid>
 
             <ControlTemplate.Triggers>
-                <EventTrigger RoutedEvent="CheckBox.Checked">
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <ThicknessAnimation Storyboard.TargetName="Thumb"
-                                                Storyboard.TargetProperty="Margin"
-                                                To="18,0,0,0"
-                                                Duration="0:0:0.14">
-                                <ThicknessAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </ThicknessAnimation.EasingFunction>
-                            </ThicknessAnimation>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </EventTrigger>
-                <EventTrigger RoutedEvent="CheckBox.Unchecked">
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <ThicknessAnimation Storyboard.TargetName="Thumb"
-                                                Storyboard.TargetProperty="Margin"
-                                                To="2,0,0,0"
-                                                Duration="0:0:0.14">
-                                <ThicknessAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </ThicknessAnimation.EasingFunction>
-                            </ThicknessAnimation>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </EventTrigger>
-
                 <!-- Checked State -->
                 <Trigger Property="IsChecked" Value="True">
                     <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}" />

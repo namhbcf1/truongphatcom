@@ -1323,15 +1323,22 @@
                                                    VerticalAlignment="Center" />
                                     </CheckBox>
 
-                                    <CheckBox Grid.Column="1"
-                                              Content="Ẩn mục bị khóa"
-                                              IsChecked="{Binding HideProtectedTweaks, Mode=TwoWay}"
-                                              IsEnabled="{Binding IsSafeGuardEnabled}"
-                                              Style="{StaticResource TachyonCheckBoxStyle}"
-                                              FontSize="11"
-                                              Foreground="{DynamicResource TextSecondary}"
-                                              VerticalAlignment="Center"
-                                              Margin="0,0,12,0" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <CheckBox Content="Ẩn mục bị khóa"
+                                                  IsChecked="{Binding HideProtectedTweaks, Mode=TwoWay}"
+                                                  IsEnabled="{Binding IsSafeGuardEnabled}"
+                                                  Style="{StaticResource TachyonCheckBoxStyle}"
+                                                  FontSize="11"
+                                                  Foreground="{DynamicResource TextSecondary}"
+                                                  VerticalAlignment="Center"
+                                                  Margin="0,0,10,0" />
+                                        <CheckBox Content="Ẩn không có trên máy"
+                                                  IsChecked="{Binding HideUnavailableTweaks, Mode=TwoWay}"
+                                                  Style="{StaticResource TachyonCheckBoxStyle}"
+                                                  FontSize="11"
+                                                  Foreground="{DynamicResource TextSecondary}"
+                                                  VerticalAlignment="Center" />
+                                    </StackPanel>
 
                                     <TextBlock Grid.Column="2"
                                                Text="{Binding SafeGuardSummaryText}"

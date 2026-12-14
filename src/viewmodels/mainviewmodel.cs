@@ -123,6 +123,7 @@ namespace WinTweaker.ViewModels
         private bool _isRealMode;
         private bool _isSafeGuardEnabled = true;
         private bool _hideProtectedTweaks = true;
+        private bool _hideUnavailableTweaks = true;
 
         private double _sidebarWidth;
         private bool _isSidebarExpanded;
@@ -687,6 +688,21 @@ namespace WinTweaker.ViewModels
                 {
                     this._hideProtectedTweaks = value;
                     this.OnPropertyChanged("HideProtectedTweaks");
+                    this.ApplyFilter();
+                    this.UpdateSummary();
+                }
+            }
+        }
+
+        public bool HideUnavailableTweaks
+        {
+            get { return this._hideUnavailableTweaks; }
+            set
+            {
+                if (this._hideUnavailableTweaks != value)
+                {
+                    this._hideUnavailableTweaks = value;
+                    this.OnPropertyChanged("HideUnavailableTweaks");
                     this.ApplyFilter();
                     this.UpdateSummary();
                 }
@@ -2531,6 +2547,11 @@ namespace WinTweaker.ViewModels
                 TweakCardViewModel tw = this._allTweaks[i];
 
                 if (this._filterSegment != 5 && this._isSafeGuardEnabled && this._hideProtectedTweaks && tw.IsProtectedBySafeGuard)
+                {
+                    continue;
+                }
+
+                if (this._hideUnavailableTweaks && tw.Status == TweakStatus.Unavailable)
                 {
                     continue;
                 }

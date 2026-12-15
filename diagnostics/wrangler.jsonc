@@ -1,0 +1,32 @@
+{
+  "name": "truongphatcom-reports",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-04-01",
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "truongphatcom-reports",
+      "database_id": "6adb924f-797a-44e0-a11f-2c2b2d904217"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "LIMIT",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    }
+  ],
+  "triggers": {
+    "crons": ["15 18 * * *"]
+  }
+}

@@ -112,6 +112,7 @@ namespace WinTweaker.Common
 
         private void FireChanged()
         {
+            if (this._disposed) return;
             EventHandler handler = this.Changed;
             if (handler != null)
             {
@@ -119,16 +120,20 @@ namespace WinTweaker.Common
                 {
                     try
                     {
-                        this._dispatcher.BeginInvoke(new Action(delegate { handler(this, EventArgs.Empty); }));
+                        this._dispatcher.BeginInvoke(new Action(delegate
+                        {
+                            if (this._disposed) return;
+                            try { handler(this, EventArgs.Empty); } catch { }
+                        }));
                     }
                     catch
                     {
-                        handler(this, EventArgs.Empty);
+                        try { handler(this, EventArgs.Empty); } catch { }
                     }
                 }
                 else
                 {
-                    handler(this, EventArgs.Empty);
+                    try { handler(this, EventArgs.Empty); } catch { }
                 }
             }
         }

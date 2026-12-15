@@ -1,8 +1,8 @@
 # AGENTS.md — Universal AI Contributor & Autonomous Agent Guide
 
-**First action for every agent, including subagents** — Before any project work, read the [shared error register](https://truongphatdpi-reports.bangachieu2.workers.dev/) for all versions and states over 30 days. Review recurring issues, separate tests and heartbeats, and mark only verified fixes by code, line and version when authorized. If unavailable, retry and report the blocker.
+**First action for every agent, including subagents** — Before any project work, read the [truongphatcom error register](https://truongphatcom-reports.bangachieu2.workers.dev/) for all versions and states over 30 days, and consult [`CODEBASE-MAP.md`](CODEBASE-MAP.md) to go straight to the exact module without guessing. Never test or build inside `dpi-unblock` (`TRUONGPHATDPI` is a separate project).
 
-This document is the single source of truth for AI coding agents (Claude Code, Cursor, Windsurf, Gemini, GitHub Copilot, ChatGPT) and human engineers working on **AXIS**.
+This document is the single source of truth for AI coding agents (Claude Code, Cursor, Windsurf, Gemini, GitHub Copilot, ChatGPT) and human engineers working on **truongphatcom** (`truongphatcom.exe`).
 
 ---
 
@@ -42,10 +42,12 @@ AXIS is an ultra-compact (~1.2 MB), zero-overhead, native Windows 10/11 optimiza
 
 | Action | Command | Expected Output |
 | :--- | :--- | :--- |
-| **Full Build & Test** | `powershell -ExecutionPolicy Bypass -File .\build.ps1` | `7760 PASS / 0 FAIL`, 0 AST errors, `dist\Axis.exe` generated |
-| **Run Tests Only** | `dist\Tests.exe` | 13 test suites PASS |
-| **Verify Code & Scripts**| `powershell -ExecutionPolicy Bypass -File .\verify-all.ps1` | AST checks, schema validation, SHA-256 parity |
-| **Headless Screenshot** | `dist\Axis.exe --mock --screenshot test.png --tab overview` | Generates 1200x840 offscreen render |
+| **Full Build & Test** | `powershell -ExecutionPolicy Bypass -File .\build.ps1` | All suites PASS / 0 FAIL, 0 AST errors, `dist\truongphatcom.exe` generated |
+| **Run Tests Only** | `dist\Tests.exe` | Console test runner exits 0 |
+| **Verify Code & Scripts**| `powershell -ExecutionPolicy Bypass -File .\verify-all.ps1` | AST checks, BOM, schema validation, SHA-256 parity |
+| **Diagnostics Worker Test** | `node --test diagnostics\test.mjs` | Cloudflare Worker API & D1 logic 100% PASS |
+| **Cleanup Build Cache** | `powershell -ExecutionPolicy Bypass -File .\clean.ps1` | Removes `obj/`, `bin/`, temp dumps; keeps `dist\truongphatcom.exe` |
+| **Headless Screenshot** | `dist\truongphatcom.exe --mock --screenshot test.png --tab overview` | Generates offscreen render |
 
 ---
 
@@ -107,8 +109,8 @@ win-tweaker/
 
 ## 6. Agent Verification Checklist Before Completing Work
 
-1. Did you run `powershell -ExecutionPolicy Bypass -File .\build.ps1`?
-2. Did all 7,760 tests pass?
-3. Did `dist\Axis.exe` compile with a file size under 5.0 MB?
-4. Are all modified `.ps1` scripts valid under PowerShell AST?
-5. Did you update `docs/project/PROJECT_STATE.md` with your exact changes?
+1. Did you run `powershell -ExecutionPolicy Bypass -File .\build.ps1` (and `node --test diagnostics\test.mjs` if touching `diagnostics/`)?
+2. Did `dist\Tests.exe` exit 0 with zero FAILs?
+3. Did `dist\truongphatcom.exe` compile with a file size under 5.0 MB?
+4. Are all modified `.ps1` scripts valid under PowerShell AST and saved with UTF-8 BOM?
+5. Did you run `powershell -ExecutionPolicy Bypass -File .\clean.ps1` and verify `git status` before finishing?

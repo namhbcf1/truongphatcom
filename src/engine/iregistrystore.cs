@@ -23,6 +23,8 @@ namespace WinTweaker.Engine
     // =========================================================================
     public class RealRegistryStore : IRegistryStore
     {
+        private static readonly object MissingValueSentinel = new object();
+
         private RegistryKey GetBaseKey(string hive, bool writable)
         {
             RegistryHive h = RegistryHive.CurrentUser;
@@ -45,45 +47,72 @@ namespace WinTweaker.Engine
 
         public bool KeyExists(string hive, string subkey)
         {
-            using (RegistryKey root = this.GetBaseKey(hive, false))
+            try
             {
-                using (RegistryKey sub = root.OpenSubKey(subkey, false))
+                using (RegistryKey root = this.GetBaseKey(hive, false))
                 {
-                    return sub != null;
+                    using (RegistryKey sub = root.OpenSubKey(subkey, false))
+                    {
+                        return sub != null;
+                    }
                 }
+            }
+            catch (System.IO.IOException)
+            {
+                return false;
+            }
+            catch (ObjectDisposedException)
+            {
+                return false;
             }
         }
 
         public bool ValueExists(string hive, string subkey, string valueName)
         {
-            using (RegistryKey root = this.GetBaseKey(hive, false))
+            try
             {
-                using (RegistryKey sub = root.OpenSubKey(subkey, false))
+                using (RegistryKey root = this.GetBaseKey(hive, false))
                 {
-                    if (sub == null) return false;
-                    string[] names = sub.GetValueNames();
-                    for (int i = 0; i < names.Length; i++)
+                    using (RegistryKey sub = root.OpenSubKey(subkey, false))
                     {
-                        if (string.Equals(names[i], valueName, StringComparison.OrdinalIgnoreCase))
-                        {
-                            return true;
-                        }
+                        if (sub == null) return false;
+                        // Query directly via sentinel instead of GetValueNames() to avoid IOException ("No more data is available") races.
+                        object found = sub.GetValue(valueName ?? "", MissingValueSentinel, RegistryValueOptions.DoNotExpandEnvironmentNames);
+                        return !object.ReferenceEquals(found, MissingValueSentinel);
                     }
-                    return false;
                 }
+            }
+            catch (System.IO.IOException)
+            {
+                return false;
+            }
+            catch (ObjectDisposedException)
+            {
+                return false;
             }
         }
 
         public object GetValue(string hive, string subkey, string valueName)
         {
-            using (RegistryKey root = this.GetBaseKey(hive, false))
+            try
             {
-                using (RegistryKey sub = root.OpenSubKey(subkey, false))
+                using (RegistryKey root = this.GetBaseKey(hive, false))
                 {
-                    if (sub == null) return null;
-                    // DoNotExpandEnvironmentNames запрещает разворачивание REG_EXPAND_SZ
-                    return sub.GetValue(valueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+                    using (RegistryKey sub = root.OpenSubKey(subkey, false))
+                    {
+                        if (sub == null) return null;
+                        // DoNotExpandEnvironmentNames запрещает разворачивание REG_EXPAND_SZ
+                        return sub.GetValue(valueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+                    }
                 }
+            }
+            catch (System.IO.IOException)
+            {
+                return null;
+            }
+            catch (ObjectDisposedException)
+            {
+                return null;
             }
         }
 

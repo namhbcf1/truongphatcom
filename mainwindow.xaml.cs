@@ -178,7 +178,7 @@ namespace WinTweaker
                                                 string khive = string.IsNullOrEmpty(kreg.hive) ? "HKCU" : kreg.hive;
                                                 if (string.Equals(khive + "\\" + kreg.path, targetKey, StringComparison.OrdinalIgnoreCase))
                                                 {
-                                                    c.RefreshStatus();
+                                                    try { c.RefreshStatus(); } catch { }
                                                     break;
                                                 }
                                             }

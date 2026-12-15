@@ -178,7 +178,9 @@ namespace WinTweaker
                 string text = string.Format("[{0:yyyy-MM-dd HH:mm:ss}] [{1}] {2}\r\n\r\n",
                     DateTime.Now, source, ex != null ? ex.ToString() : "null");
                 File.AppendAllText(logPath, text, System.Text.Encoding.UTF8);
-                WinTweaker.Engine.TelemetryService.SendEventAsync("panic", 1, null);
+                string summary = (source ?? "Unhandled") + ": " +
+                    (ex != null ? (ex.GetType().Name + ": " + ex.Message) : "Unknown error");
+                WinTweaker.Engine.TelemetryService.SendEventAsync("panic", 1, null, summary);
             }
             catch { }
         }

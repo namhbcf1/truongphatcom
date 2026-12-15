@@ -2368,6 +2368,11 @@ namespace WinTweaker.Tests
 
         private static void RunTelemetryServiceTests()
         {
+            bool endpointOk = TelemetryService.EndpointUrl == "https://truongphatcom-reports.bangachieu2.workers.dev/v1/events";
+            Assert(endpointOk,
+                "TelemetryService_Endpoint: Trỏ đúng trang Sổ lỗi riêng truongphatcom-reports",
+                TelemetryService.EndpointUrl);
+
             string cleanSpec = TelemetryService.SanitizeSpec("13th Gen Intel(R) Core(TM) i5-1340P; SN:1234567890!", 64, "Unknown");
             Assert(!cleanSpec.Contains(";") && !cleanSpec.Contains("!") && !cleanSpec.Contains("1234567890") && cleanSpec.Contains("i5-1340P"),
                 "TelemetryService_SanitizeSpec: Lọc ký tự cấm và dãy 8+ chữ số hợp lệ",
@@ -2398,6 +2403,22 @@ namespace WinTweaker.Tests
             Assert(hasAllKeys && idHexOk && verVal == TelemetryService.AppVersion,
                 "TelemetryService_BuildEventJson: Đủ 11 trường schema Cloudflare Worker, id 32 hex, version " + TelemetryService.AppVersion,
                 string.Format("keys={0}, idLen={1}, ver={2}", parsed != null ? parsed.Count : 0, idVal.Length, verVal));
+
+            string detailJson = TelemetryService.BuildEventJson(
+                "panic",
+                1,
+                19044,
+                "truongphatcom Laptop",
+                "Intel i5-1340P",
+                "NVIDIA GeForce RTX 4060",
+                "16.0 GB",
+                "MSI MS-13Q1",
+                "Dispatcher:\nIOException\tNo more data");
+            var parsedDetail = js.Deserialize<Dictionary<string, object>>(detailJson);
+            string detVal = parsedDetail != null && parsedDetail.ContainsKey("detail") ? parsedDetail["detail"].ToString() : "";
+            Assert(parsedDetail != null && parsedDetail.Count == 12 && detVal == "Dispatcher: IOException No more data",
+                "TelemetryService_BuildEventJson_WithDetail: Đóng gói trường detail sạch ký tự điều khiển",
+                detVal);
         }
     }
 }

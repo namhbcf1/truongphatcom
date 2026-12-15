@@ -11,15 +11,16 @@ namespace WinTweaker.Engine
 {
     public static class TelemetryService
     {
-        public const string EndpointUrl = "https://truongphatdpi-reports.bangachieu2.workers.dev/v1/events";
+        public const string EndpointUrl = "https://truongphatcom-reports.bangachieu2.workers.dev/v1/events";
         // The shared collector reserves "startup" for a failed launch.
         public const string HealthyLaunch = "heartbeat";
-        public const string AppVersion = "3.4.2";
+        public const string AppVersion = "3.4.3";
         public const string GithubRepo = "namhbcf1/truongphatcom";
         public const string GithubRepoUrl = "https://github.com/namhbcf1/truongphatcom";
 
         private static readonly DateTime UnixEpoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         private static int _startupSent;
+        private static SystemSpecs _lastSpecs;
 
         public static string SanitizeModel(string raw)
         {
@@ -73,6 +74,32 @@ namespace WinTweaker.Engine
             return collapsed;
         }
 
+        public static string SanitizeDetail(string raw, int maxLen)
+        {
+            if (string.IsNullOrEmpty(raw)) return "";
+
+            StringBuilder sb = new StringBuilder(raw.Length);
+            for (int i = 0; i < raw.Length; i++)
+            {
+                char c = raw[i];
+                if (c == '\r' || c == '\n' || c == '\t')
+                {
+                    sb.Append(' ');
+                }
+                else if (c >= ' ')
+                {
+                    sb.Append(c);
+                }
+            }
+
+            string clean = Regex.Replace(sb.ToString(), @"\s+", " ").Trim();
+            if (clean.Length > maxLen)
+            {
+                clean = clean.Substring(0, maxLen).Trim();
+            }
+            return clean;
+        }
+
         public static string BuildEventJson(
             string code,
             int line,
@@ -82,6 +109,20 @@ namespace WinTweaker.Engine
             string gpu,
             string ram,
             string board)
+        {
+            return BuildEventJson(code, line, osBuild, model, cpu, gpu, ram, board, null);
+        }
+
+        public static string BuildEventJson(
+            string code,
+            int line,
+            int osBuild,
+            string model,
+            string cpu,
+            string gpu,
+            string ram,
+            string board,
+            string detail)
         {
             string safeCode = string.IsNullOrWhiteSpace(code) ? HealthyLaunch : code.Trim().ToLowerInvariant();
             int safeLine = (safeCode == "panic") ? Math.Max(0, Math.Min(line, 10000000)) : 0;
@@ -95,6 +136,11 @@ namespace WinTweaker.Engine
             payload["build"] = safeBuild;
             payload["code"] = safeCode;
             payload["cpu"] = SanitizeSpec(cpu, 64, "Unknown");
+            string cleanDetail = SanitizeDetail(detail, 240);
+            if (!string.IsNullOrEmpty(cleanDetail))
+            {
+                payload["detail"] = cleanDetail;
+            }
             payload["gpu"] = SanitizeSpec(gpu, 64, "Unknown");
             payload["id"] = idHex;
             payload["line"] = safeLine;
@@ -107,6 +153,16 @@ namespace WinTweaker.Engine
 
         public static void SendEventAsync(string code, int line, SystemSpecs specs)
         {
+            SendEventAsync(code, line, specs, null);
+        }
+
+        public static void SendEventAsync(string code, int line, SystemSpecs specs, string detail)
+        {
+            if (specs != null)
+            {
+                _lastSpecs = specs;
+            }
+
             if (string.Equals(code, HealthyLaunch, StringComparison.OrdinalIgnoreCase))
             {
                 if (Interlocked.Exchange(ref _startupSent, 1) != 0)
@@ -123,13 +179,14 @@ namespace WinTweaker.Engine
                     try { hw = SystemHealthService.DetectHardwareProfile(); } catch { }
                     int osBuild = hw != null && hw.OsBuild > 0 ? hw.OsBuild : Environment.OSVersion.Version.Build;
 
+                    SystemSpecs effectiveSpecs = specs ?? _lastSpecs;
                     string model = (hw != null && hw.IsLaptop) ? "truongphatcom Laptop" : "truongphatcom Desktop";
-                    string cpu = specs != null ? specs.Cpu : "Unknown";
-                    string gpu = specs != null ? specs.Gpu : "Unknown";
-                    string ram = specs != null ? specs.TotalRam : "Unknown";
-                    string board = specs != null ? specs.Motherboard : "Unknown";
+                    string cpu = effectiveSpecs != null ? effectiveSpecs.Cpu : "Unknown";
+                    string gpu = effectiveSpecs != null ? effectiveSpecs.Gpu : "Unknown";
+                    string ram = effectiveSpecs != null ? effectiveSpecs.TotalRam : "Unknown";
+                    string board = effectiveSpecs != null ? effectiveSpecs.Motherboard : "Unknown";
 
-                    string json = BuildEventJson(code, line, osBuild, model, cpu, gpu, ram, board);
+                    string json = BuildEventJson(code, line, osBuild, model, cpu, gpu, ram, board, detail);
                     PostJson(json);
                 }
                 catch { }
